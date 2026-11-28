@@ -1,8 +1,56 @@
 # The Racket
 
-A phone-first educational management game about state formation. You lead a Danish warrior band that lands on the coast of what will become France, and you learn Charles Tilly's bellicist argument ("war made the state, and the state made war") by playing it.
+A phone-first educational management game about state formation meant to explain Charles Tilly's bellicist model to students. 
 
-Story mode walks through four attempts. Aura without an army fails. An army without institutions fails. Institutions without an army fail. Taxes that pay for soldiers, and soldiers that win the land that feeds the taxes, succeed. Free play is the full, unscripted game.
+‘Story mode’ presents the basic game dynamics and walks the player through four attempts to build a strong state:
+- The 1st-round teaches the player the importance of preparing for war by encouraging them to invest in monuments and arts while maintaining a limited standing army. 
+- The 2nd-round focuses on the state’s coercive capacity, demonstrating the utility of state building and investing in capital collection (‘Empires’).
+- The 3rd-round focuses on the state’s capital capacity without investment, showing the player that capital investment without military building is not enough (‘City States’).
+- The 4th-round combines both strategies, showing the advantage of the “national state”.
+
+Once players have completed story mode, they can practice the game using ‘free play’.
+
+
+## Rules
+#### Land
+-	The game divides lands into tiles that can be conquered by different states.
+-	Each tile earns the state who holds in 1 ‘Coin’ per turn.
+-	States can only attack nearby tiles (or tiles nearby tiles they are already attacking).
+-	A state with no land is defeated, the state that conquers all lands wins the game.
+  
+### Coin
+- ‘Coin’ represents ‘Capital’ in the game
+- Each state has a certain amount of Coin it can use per turn
+- Income: Each turn, states earn 1 Coin per tile under their control and roughly 2 Coins per state institution they have created. Appear in green in the ‘Funds’ menu.
+- Expenses: Soldiers earn wages each turn, costing 1 Coin for every 3 soldiers each turn. Appear in red in the ‘Funds’ menu.
+- Funds: The available funds at each turn represent the states income -  expenses at the end of the previous turn, plus any unused funds and loot. Appear in white in the ‘Funds’ menu.
+- If a state’s income (+ remaining funds) falls below its expenses at any turn, its ‘unpaid’ soldiers will desert.
+
+### Institutions
+-	State institutions represent ‘State-building’ in the game.
+-	Cost 9 Coins to build.
+-	Earn 2 Coins per institution each turn unless there are more institutions than tiles (in which case, the yield for each institution decreases to 1 in order to make a Capital-only strategy ineffective).
+
+### Soldiers
+-	Represent states’  ‘Coercive’ capacity in the game.
+-	Buying a soldier costs 1 Coin per soldier.
+-	Every three soldiers the state owns will cost it 1 coin per turn. Unpaid soldiers will desert.
+-	Can either defend the states existing tiles or conquer new tiles.
+
+### Aura
+- Represents culture in the game: temples, poetry, philosophy and monuments.
+- Each upgrade costs 2 coins and funds a new cultural project. The player’s avatar will also get grande.
+- Aura doesn't win battles or earn coin. Its purpose in the game is to show what happens when a state spends on prestige instead of preparing for war.
+### Cours of Game
+-	At the start of the game, the player have 12 soldiers and will need to select a coastal land to conquer.
+-	Tapping on any tile will show the amount of soldiers belong to the state that owns the land and can defend it. The player can then assign soldiers to attack the land.
+-	At any turn, the player can use funds to purchase Aura, institutions, or soldiers, and assign soldiers to attack any tile that is adjacent to their territory. Purchased soldiers are available for immediate use.
+-	Once the player has concluded their turn, all battles are decided, income collected and wages paid.
+-	Attacking weakly defended tiles will have a higher probability of success with the advantage growing fast from a coin flip chance of success for an equal sized force, to a 90% probability of winning the battle for an attacking force that is twice the size of its rival.
+-	In each battle the loser loses every soldier committed there. The winner loses as many soldiers as the loser had.
+-	The player will also need to defend their own tiles using any soldiers they have which were not assigned to a battle. The fewer soldiers they leave for defense, the higher the probability that an enemy state will conquer tiles they own.
+-	Lands that get cut off from the main territory will become independent.
+-	Once a state conquers the last tile of its rival, it will also receive any funds the state owned as ‘loot’.
 
 ## Play
 
@@ -19,13 +67,6 @@ The game is fully self-contained: fonts, map, art and code are all inside `index
 - `src/engine.js`: the simulation (combat, income, wages, rival behaviour).
 - `src/map.json`: the map grid.
 - `build.js`: assembles `index.html` from `src/`. Run `node build.js` after editing anything in `src/`.
-
-## Rules in brief
-
-- Income is one coin per tile, plus two coins per institution (up to the number of tiles you hold).
-- Soldiers cost one coin per three soldiers each turn. Unpaid soldiers desert.
-- Combat is probabilistic and favours the larger force sharply.
-- A state cut into disconnected pieces breaks apart. The largest piece keeps the name.
 
 ## Credits and licences
 
