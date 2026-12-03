@@ -6,7 +6,8 @@
 <title>The Racket</title>
 <style>
 :root{--bg:#0a0f22;--panel:#141b36;--panel2:#1c2547;--line:#2b3668;--text:#eef1ff;--dim:#9aa6d6;--gold:#ffcf4a;--red:#ff5d6c;--green:#4ee3a0;--blue:#58a6ff;--violet:#b48cff}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
 #app{max-width:480px;margin:0 auto;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:8px;padding:8px 10px}
@@ -91,7 +92,7 @@ table.odds th{color:var(--dim);font-weight:600}
 .gear{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
 .gear.lock{opacity:.45}
 .gear em{margin-left:auto;font-style:normal;color:var(--dim);font-size:11px}
-input.name{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:15px;margin:6px 0}
+input.name{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;font-size:16px;margin:6px 0}
 
 .inc{color:var(--green);font-weight:700}.upk{color:var(--red);font-weight:700}.prc{color:var(--gold);font-weight:700;font-size:12px}
 .rc{cursor:pointer}.rc:active{background:var(--panel2)}
@@ -1884,6 +1885,10 @@ async function runStory(from){
 window.__story = () => story;
 
 window.__av = avatarSVG;
+/* iPhone: stop rapid taps on + / − from being read as a double-tap zoom, and block pinch zoom */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => { const now = Date.now(), b = e.target.closest && e.target.closest('button'); if (b && now - lastTouchEnd < 400){ e.preventDefault(); b.click(); } lastTouchEnd = now; }, { passive: false });
 window.__g = () => ({ w, cell, cols });
 window.addEventListener('resize', () => { layout(); render(); });
 newGame(); showModeSelect();
