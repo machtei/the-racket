@@ -5,12 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>The Racket</title>
 <style>
-:root{--bg:#0a0f22;--panel:#141b36;--panel2:#1c2547;--line:#2b3668;--text:#eef1ff;--dim:#9aa6d6;--gold:#ffcf4a;--red:#ff5d6c;--green:#4ee3a0;--blue:#58a6ff;--violet:#b48cff}
+:root{--bg:#0a0f22;--panel:#141b36;--panel2:#1c2547;--line:#2b3668;--text:#eef1ff;--dim:#9aa6d6;--gold:#d9b25a;--red:#d98a7c;--green:#8fc5a0;--blue:#8fb6d4;--violet:#a99bd0}
 #toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);max-width:80vw;background:#0b1024;color:#fff;border:1px solid #8fd0ff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
 #toast.show{opacity:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+#app{scrollbar-width:none}#app::-webkit-scrollbar{display:none}
 #app{max-width:480px;margin:0 auto;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:8px;padding:8px 10px}
 .title{font-weight:800;letter-spacing:.3px;font-size:15px;flex:1}
@@ -18,7 +19,7 @@ header{display:flex;align-items:center;gap:8px;padding:8px 10px}
 .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .pill b{color:var(--gold)}
 #avatarBtn{width:46px;height:46px;border-radius:14px;background:var(--panel2);border:1px solid var(--line);padding:0;overflow:hidden;flex:none}
-#mapWrap{position:relative;margin:0 8px;border-radius:14px;overflow:auto;background:#0d1530;border:1px solid var(--line);flex:none;touch-action:pan-x pan-y}
+#mapWrap{position:relative;margin:0 8px;border-radius:14px;overflow:hidden;background:#bdd4d7;border:1px solid var(--line);flex:none;touch-action:pan-x pan-y}
 canvas{display:block}
 #zoom{position:absolute;right:8px;top:8px;z-index:3}
 .btn{border:0;border-radius:12px;font-weight:800;color:#10142b;background:var(--gold);padding:12px 16px;font-size:15px;min-height:44px}
@@ -119,13 +120,13 @@ body.smode #ticker{display:none}
 #coach{position:fixed;inset:0;z-index:60;pointer-events:none}
 #coach .sh{position:fixed;background:rgba(4,6,18,.84);pointer-events:auto}
 #coach .sh.clear{background:transparent}
-#coach .hl{position:fixed;border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 4px rgba(255,207,74,.22);pointer-events:none;animation:cpulse 1.6s ease-in-out infinite}
+#coach .hl{position:fixed;border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 4px rgba(217,178,90,.24);pointer-events:none;animation:cpulse 1.6s ease-in-out infinite}
 @keyframes cpulse{50%{box-shadow:0 0 0 8px rgba(255,207,74,.1)}}
 @media (prefers-reduced-motion:reduce){#coach .hl{animation:none}}
-#coach .cc{position:fixed;left:12px;right:12px;max-width:420px;margin:0 auto;background:#fff;color:#10142b;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.5)}
-#coach .cc b{color:#10142b}
+#coach .cc{position:fixed;left:12px;right:12px;max-width:420px;margin:0 auto;background:#f3ecd9;color:#2a2118;border:1px solid #b9a98a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;pointer-events:auto;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#coach .cc b{color:#2a2118}
 #coach .cn{width:100%;margin-top:8px;min-height:40px;padding:8px}
-#coach .tp{font-size:11px;color:#6b7390;margin-top:6px;font-weight:700}
+#coach .tp{font-size:11px;color:#7a6c55;margin-top:6px;font-weight:700}
 .mode{display:block;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;color:var(--text)}
 .mode b{display:block;font-size:17px;margin-bottom:3px}.mode span{font-size:12px;color:var(--dim);line-height:1.4;display:block}
 .stp.lk{color:var(--dim);font-size:11px;min-height:32px}
@@ -217,9 +218,9 @@ html.med .rc .v{font-weight:600}
 <body>
 <svg width="0" height="0" style="position:absolute">
 <defs>
-<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffcf4a"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c98f12" stroke-width="1.6"/><path d="M9.5 12.2l2 2 3.2-4.4" fill="none" stroke="#c98f12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-<symbol id="i-army" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#58a6ff"/><path d="M12 6v12M7 11h10" stroke="#0e2a55" stroke-width="2.2" stroke-linecap="round"/></symbol>
-<symbol id="i-state" viewBox="0 0 24 24"><path d="M2 9l10-6 10 6z" fill="#4ee3a0"/><rect x="4" y="10" width="3" height="8" fill="#4ee3a0"/><rect x="10.5" y="10" width="3" height="8" fill="#4ee3a0"/><rect x="17" y="10" width="3" height="8" fill="#4ee3a0"/><rect x="2" y="19" width="20" height="3" rx="1" fill="#2fb27c"/></symbol>
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#d9b25a"/><circle cx="12" cy="12" r="7" fill="none" stroke="#c98f12" stroke-width="1.6"/><path d="M9.5 12.2l2 2 3.2-4.4" fill="none" stroke="#c98f12" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-army" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z" fill="#8fb6d4"/><path d="M12 6v12M7 11h10" stroke="#0e2a55" stroke-width="2.2" stroke-linecap="round"/></symbol>
+<symbol id="i-state" viewBox="0 0 24 24"><path d="M2 9l10-6 10 6z" fill="#8fc5a0"/><rect x="4" y="10" width="3" height="8" fill="#8fc5a0"/><rect x="10.5" y="10" width="3" height="8" fill="#8fc5a0"/><rect x="17" y="10" width="3" height="8" fill="#8fc5a0"/><rect x="2" y="19" width="20" height="3" rx="1" fill="#2fb27c"/></symbol>
 <symbol id="i-art" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.2 2 11.5 2 16 5.2 19 8.5 19c1.6 0 2-.9 2-1.8 0-1.4-1-1.7-1-3.1 0-1.6 1.2-2.6 2.8-2.6H16c3.4 0 6-1.7 6-4.6C22 4.6 17.7 2 12 2z" fill="#b48cff"/><circle cx="7.5" cy="9" r="1.6" fill="#ff5d6c"/><circle cx="11.5" cy="6" r="1.6" fill="#ffcf4a"/><circle cx="16.3" cy="7.2" r="1.6" fill="#4ee3a0"/></symbol>
 <symbol id="i-land" viewBox="0 0 24 24"><path d="M3 18l6-11 4 7 3-4 5 8z" fill="#9aa6d6"/></symbol>
 </defs>
@@ -816,7 +817,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = API; else 
 
 </script>
 <script>
-const MAP = {"lon0": -5.5, "lon1": 10.5, "lat0": 42, "lat1": 51.5, "cols": 10, "rows": 11, "play": [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], "landish": [0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0], "fr": [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]};
+const MAP = {"lon0":-5.5,"lon1":10.5,"lat0":42,"lat1":51.5,"cols":10,"rows":11,"play":[0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,0,1,0,0,1,1,1,1,1,1,0,1,0,0,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,0,1,1,1,1,0,1,0,0,1,0,1,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0],"landish":[0,0,0,0,1,1,1,0,0,0,0,0,0,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,0,1,1,1,1,1,1,0,0,1,0,1,1,1,1,1,0,0,0,1,0,1,1,1,0,0,0,0,0,0,0],"fr":[0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0,0,0,0,0,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,0,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,1,0,0,0,0,1,1,1,1,1,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"ext":{"L":5,"R":5,"B":1,"rows":["......LLLLLLLLLLLLLL","........LLLLLLLLLLLL","......LLLLLLLLLLLLLL","......LLLLLLLLLLLLLL",".......LLLLLLLLLLLLL",".......LLLLLLLLLLLLL",".......LLLLLLLLLLLLL","........LLLLLLLL.LLL",".....LLLLLLLLLLL..LL","...LLLLLLLL.LL.LL..L","...LLLLLLL......L...","...LLLLLLL......LLL."]}};
 </script>
 <script>
 (function(){
@@ -836,7 +837,7 @@ const WOOL = ['#b9552f', '#3d6f78', '#c98f2e', '#5f7f3e', '#7a4a6a', '#9a6a3a', 
 let weave = null;
 function weavePat(){ if (weave) return weave; const c = document.createElement('canvas'); c.width = c.height = 6; const g = c.getContext('2d'); g.strokeStyle = 'rgba(30,20,8,.11)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, 3.5); g.lineTo(6, 3.5); g.moveTo(3.5, 0); g.lineTo(3.5, 6); g.stroke(); g.strokeStyle = 'rgba(255,245,210,.07)'; g.beginPath(); g.moveTo(0, .5); g.lineTo(6, .5); g.moveTo(.5, 0); g.lineTo(.5, 6); g.stroke(); weave = c; return c; }
 function colOf(id){ if (MED){ if (id === 0) return '#d9a514'; if (id === -1) return '#d8c58a'; const b = WOOL[(id - 1 + WOOL.length * 5) % WOOL.length]; return b; }
-  if (id === 0) return '#ffcf4a'; if (id === -1) return '#4b5470'; const h = (id * 137.508) % 360; return `hsl(${h|0} ${48 + (id*7)%22}% ${46 + (id*5)%14}%)`; }
+  if (id === 0) return '#e9b53c'; if (id === -1) return '#b3aa8c'; const h = (id * 137.508) % 360; return `hsl(${h|0} ${36 + (id*7)%14}% ${56 + (id*5)%10}%)`; }
 
 /* ---------- avatar ---------- */
 const GEAR = [
@@ -979,36 +980,55 @@ function nearMine(c){ return w.nbr[c].some(x => w.owner[x] === 0 || orders.has(x
 function eligible(c){ if (w.owner[c] === -2 || w.owner[c] === 0) return false; if (w.turn === 0 && E.land(w, 0) === 0) return !!w.coastal[c]; return nearMine(c); }
 
 /* ---------- layout & render ---------- */
-let cell = 18;
+let cell = 18, OX = 0, OY = 0, VW = 0, VH = 0;
 function layout(){
   const wrap = $('mapWrap'), avail = Math.min(480, window.innerWidth) - 18;
   cell = Math.floor(Math.min(avail / cols, window.innerHeight * 0.4 / rows)) * zoom;
-  const W = cell * cols, H = cell * rows;
+  const W = cell * cols, H = cell * rows, X = MAP.ext;
+  /* The playable box keeps its size; decorative land and sea fill the space around it and are cropped to the screen, centred on the box. */
+  if (X && zoom === 1){ VW = Math.min(avail, (cols + X.L + X.R) * cell); OX = Math.floor((VW - W) / 2); OY = 0;
+    VH = H + ((rows + X.B) * cell <= window.innerHeight * 0.46 ? X.B * cell : 0); }
+  else { VW = W; VH = H; OX = 0; OY = 0; }
   const dpr = window.devicePixelRatio || 1;
-  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+  cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  wrap.style.width = (Math.min(avail, W)) + 'px'; wrap.style.maxHeight = (zoom === 1 ? H : Math.min(H, Math.round(window.innerHeight * 0.42))) + 'px';
+  wrap.style.width = Math.min(avail, VW) + 'px'; wrap.style.maxHeight = (zoom === 1 ? VH : Math.min(VH, Math.round(window.innerHeight * 0.42))) + 'px';
   wrap.style.margin = '0 auto';
 }
+/* decorative land around (and inside) the playable box: null = outside the data, true = land, false = sea */
+let hatch = null;
+function hatchPat(){ if (hatch) return hatch; const c = document.createElement('canvas'); c.width = c.height = 8; const g = c.getContext('2d'); g.strokeStyle = 'rgba(74,63,51,.10)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-1, 9); g.lineTo(9, -1); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(7, 9); g.lineTo(9, 7); g.stroke(); hatch = ctx.createPattern(c, 'repeat'); return hatch; }
+function extLand(r, cc){ const X = MAP.ext; if (!X || r < 0 || r >= rows + X.B || cc < -X.L || cc >= cols + X.R) return null; return X.rows[r][cc + X.L] === 'L'; }
+function landAt(r, cc){ if (r >= 0 && r < rows && cc >= 0 && cc < cols){ const i = r * cols + cc; return w.owner[i] !== -2 || !!MAP.landish[i] || extLand(r, cc) === true; } return extLand(r, cc); }
 function draw(){
   const o = w.owner, t = performance.now();
   ctx.clearRect(0, 0, cv.width, cv.height);
-  ctx.fillStyle = MED ? '#a9c0b6' : '#0d1530'; ctx.fillRect(0, 0, cell * cols, cell * rows);
+  ctx.save(); ctx.translate(OX, OY);
+  ctx.fillStyle = MED ? '#a9c0b6' : '#bdd4d7'; ctx.fillRect(-OX, -OY, VW, VH);
+  const LANDC = MED ? '#d3c08a' : '#f1ead6', X = MAP.ext || { L: 0, R: 0, B: 0 };
+  for (let r = 0; r < rows + X.B; r++) for (let cc = -X.L; cc < cols + X.R; cc++){
+    if (r < rows && cc >= 0 && cc < cols) continue; if (extLand(r, cc) !== true) continue;
+    const x = cc * cell, y = r * cell; if (x + OX > VW || x + cell + OX < 0 || y > VH) continue;
+    ctx.fillStyle = LANDC; ctx.fillRect(x - .5, y - .5, cell + 1, cell + 1); if (!MED){ ctx.fillStyle = hatchPat(); ctx.fillRect(x - .5, y - .5, cell + 1, cell + 1); }
+  }
   for (let i = 0; i < o.length; i++){
     const x = (i % cols) * cell, y = ((i / cols) | 0) * cell;
-    if (o[i] === -2){ if (MED && !MAP.landish[i]){ ctx.strokeStyle = 'rgba(42,59,48,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.35 + k * .35), wx = x + cell * (.2 + k * .12); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); } if (MAP.landish[i]){ ctx.fillStyle = MED ? '#d3c08a' : '#2a3150'; ctx.fillRect(x, y, cell, cell); if (!MED){ ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -1; k < 4; k++){ ctx.moveTo(x + k * cell / 3, y + cell); ctx.lineTo(x + k * cell / 3 + cell, y); } ctx.save(); ctx.beginPath(); ctx.rect(x, y, cell, cell); ctx.clip(); ctx.stroke(); ctx.restore(); } }
-      else if (!MED){ ctx.fillStyle = '#0f4a86'; ctx.fillRect(x, y, cell, cell); ctx.strokeStyle = 'rgba(190,225,255,.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.34 + k * .34), wx = x + cell * (.16 + k * .14); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); } continue; }
+    if (o[i] === -2){
+      if (landAt((i / cols) | 0, i % cols)){ ctx.fillStyle = LANDC; ctx.fillRect(x - .5, y - .5, cell + 1, cell + 1); if (!MED){ ctx.fillStyle = hatchPat(); ctx.fillRect(x - .5, y - .5, cell + 1, cell + 1); } }
+      else if (MED){ ctx.strokeStyle = 'rgba(42,59,48,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.35 + k * .35), wx = x + cell * (.2 + k * .12); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); }
+      continue; }
     ctx.fillStyle = colOf(o[i]); ctx.fillRect(x, y, cell, cell);
     if (o[i] === -1){ ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + cell*.35, y + cell*.35, cell*.3, cell*.3); }
     if (MAP.fr && MAP.fr[i]){ ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x + cell*.1, y + cell*.1, Math.max(2, cell*.13), Math.max(2, cell*.13)); }
   }
   if (MED){ ctx.fillStyle = ctx.createPattern(weavePat(), 'repeat'); for (let i = 0; i < o.length; i++) if (o[i] !== -2) ctx.fillRect((i % cols) * cell, ((i / cols) | 0) * cell, cell, cell); }
-  ctx.strokeStyle = MED ? 'rgba(42,59,48,.18)' : 'rgba(0,0,0,.14)'; ctx.lineWidth = 1; ctx.beginPath();
+  if (MED){
+  ctx.strokeStyle = 'rgba(42,59,48,.18)'; ctx.lineWidth = 1; ctx.beginPath();
   for (let c = 0; c <= cols; c++){ ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, rows * cell); }
   for (let r = 0; r <= rows; r++){ ctx.moveTo(0, r * cell); ctx.lineTo(cols * cell, r * cell); }
   ctx.stroke();
   // borders
-  ctx.strokeStyle = MED ? '#2a3b30' : 'rgba(8,10,26,.85)'; ctx.lineWidth = Math.max(1.5, cell / 10);
+  ctx.strokeStyle = '#2a3b30'; ctx.lineWidth = Math.max(1.5, cell / 10);
   ctx.beginPath();
   for (let i = 0; i < o.length; i++){
     if (o[i] === -2) continue;
@@ -1021,15 +1041,34 @@ function draw(){
     if (r === rows - 1 || o[i + cols] === -2){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
   }
   ctx.stroke();
-  // shoreline: a light edge where land meets open sea
-  if (!MED){ ctx.strokeStyle = 'rgba(200,232,255,.9)'; ctx.lineWidth = Math.max(2, cell / 8); ctx.beginPath();
-    const sea = j => o[j] === -2 && !MAP.landish[j];
-    for (let i = 0; i < o.length; i++){ if (o[i] === -2) continue; const c = i % cols, r = (i / cols) | 0, x = c * cell, y = r * cell;
-      if (c > 0 && sea(i - 1)){ ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
-      if (c < cols - 1 && sea(i + 1)){ ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
-      if (r > 0 && sea(i - cols)){ ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
-      if (r < rows - 1 && sea(i + cols)){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); } }
-    ctx.stroke(); }
+  } else {
+  /* muted atlas: faint lines inside a state, ink borders between states and against neighbouring land, a coastline against open sea */
+  ctx.strokeStyle = 'rgba(74,63,51,.10)'; ctx.lineWidth = 1; ctx.beginPath();
+  for (let i = 0; i < o.length; i++){ if (o[i] === -2) continue; const c = i % cols, r = (i / cols) | 0, x = c * cell, y = r * cell;
+    if (c < cols - 1 && o[i + 1] === o[i]){ ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+    if (r < rows - 1 && o[i + cols] === o[i]){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); } }
+  ctx.stroke();
+  ctx.strokeStyle = '#4a3f33'; ctx.lineWidth = Math.max(1.4, cell / 18); ctx.lineCap = 'round'; ctx.beginPath();
+  for (let i = 0; i < o.length; i++){ if (o[i] === -2) continue; const c = i % cols, r = (i / cols) | 0, x = c * cell, y = r * cell;
+    const diff = (rr, cc, j) => (j >= 0 && j < o.length && rr >= 0 && rr < rows && cc >= 0 && cc < cols) ? (o[j] !== -2 ? o[j] !== o[i] : landAt(rr, cc) === true) : landAt(rr, cc) === true;
+    if (diff(r, c + 1, c < cols - 1 ? i + 1 : -1)){ ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+    if (diff(r + 1, c, r < rows - 1 ? i + cols : -1)){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+    if (o[i - 1] === undefined || c === 0 ? landAt(r, c - 1) === true : (o[i - 1] === -2 && landAt(r, c - 1) === true)){ ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+    if (r > 0 && o[i - cols] === -2 && landAt(r - 1, c) === true){ ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+  }
+  ctx.stroke();
+  ctx.strokeStyle = '#6f8f93'; ctx.lineWidth = Math.max(2, cell / 13); ctx.beginPath();
+  for (let r = 0; r < rows + X.B; r++) for (let cc = -X.L; cc < cols + X.R; cc++){
+    if (landAt(r, cc) !== true) continue; const x = cc * cell, y = r * cell; if (x + OX > VW || x + cell + OX < 0 || y > VH) continue;
+    const inPlay = r < rows && cc >= 0 && cc < cols && o[r * cols + cc] !== -2;
+    const sea = (rr, c2) => (rr < 0 && inPlay) ? true : landAt(rr, c2) === false;
+    if (sea(r, cc - 1)){ ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+    if (sea(r, cc + 1)){ ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+    if (sea(r - 1, cc)){ ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+    if (sea(r + 1, cc)){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
+  }
+  ctx.stroke(); ctx.lineCap = 'butt';
+  }
   // player outline
   ctx.strokeStyle = MED ? '#f6d04d' : '#fff'; ctx.lineWidth = Math.max(1.5, cell / 9); ctx.beginPath();
   for (let i = 0; i < o.length; i++){
@@ -1039,9 +1078,10 @@ function draw(){
     if (r === 0 || o[i - cols] !== 0){ ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
     if (r === rows - 1 || o[i + cols] !== 0){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
   }
+  if (!MED){ const keep = ctx.strokeStyle, kw = ctx.lineWidth; ctx.strokeStyle = '#2a2118'; ctx.lineWidth = kw + 2.6; ctx.stroke(); ctx.strokeStyle = keep; ctx.lineWidth = kw; }
   ctx.stroke();
   // attackable hints
-  ctx.setLineDash([cell / 4, cell / 5]); ctx.strokeStyle = MED ? 'rgba(48,26,8,.7)' : 'rgba(255,255,255,.55)'; ctx.lineWidth = MED ? 1.5 : 1;
+  ctx.setLineDash([cell / 4, cell / 5]); ctx.strokeStyle = MED ? 'rgba(48,26,8,.7)' : 'rgba(42,33,24,.75)'; ctx.lineWidth = 1.5;
   for (let i = 0; i < o.length; i++) if (o[i] !== 0 && o[i] !== -2 && !orders.has(i) && eligible(i)){
     ctx.strokeRect((i % cols) * cell + 2, ((i / cols) | 0) * cell + 2, cell - 4, cell - 4);
   }
@@ -1052,7 +1092,7 @@ function draw(){
   const fs = Math.max(7, Math.min(10.5, cell * .28)); ctx.font = MED ? `600 ${fs + 2}px RkBody, Georgia, serif` : `700 ${fs}px system-ui`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const id in cnt) if (+id === 0 || cnt[id] >= 9 || (cell >= 30 && cnt[id] >= 2)){
     let nm = +id === 0 ? 'YOU' : w.pols[id].name; const maxW = cell * Math.min(cnt[id], 2) - 4; while (nm.length > 3 && ctx.measureText(nm).width > maxW) nm = nm.slice(0, -2).trimEnd() + '…'; const tw = ctx.measureText(nm).width; let x = (sx[id] / cnt[id] + .5) * cell; x = Math.max(tw / 2 + 2, Math.min(cols * cell - tw / 2 - 2, x)); const y = (sy[id] / cnt[id] + .5) * cell;
-    ctx.lineWidth = 2.5; ctx.strokeStyle = MED ? 'rgba(248,236,196,.95)' : 'rgba(6,8,22,.85)'; ctx.strokeText(nm, x, y); ctx.fillStyle = MED ? '#2b1a0c' : '#fff'; ctx.fillText(nm, x, y);
+    ctx.lineWidth = 2.5; ctx.strokeStyle = MED ? 'rgba(248,236,196,.95)' : 'rgba(250,246,232,.92)'; ctx.strokeText(nm, x, y); ctx.fillStyle = MED ? '#2b1a0c' : '#2a2118'; ctx.fillText(nm, x, y);
   }
   // home defence shield in the middle of your territory
   if (cnt[0] && !(w.turn === 0 && E.land(w, 0) === 0)){
@@ -1072,6 +1112,7 @@ function draw(){
   drawRep();
   if (selected != null){
     const x = (selected % cols) * cell, y = ((selected / cols) | 0) * cell;
+    if (!MED){ ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 5.5; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3); }
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3);
   }
   // flash
@@ -1080,6 +1121,7 @@ function draw(){
     const a = 1 - (t - t0) / 1600; if (a <= 0){ flash.delete(c); continue; } live = true;
     ctx.fillStyle = `rgba(255,255,255,${a * .8})`; ctx.fillRect((c % cols) * cell, ((c / cols) | 0) * cell, cell, cell);
   }
+  ctx.restore();
   if (live) requestAnimationFrame(draw);
 }
 
@@ -1238,9 +1280,9 @@ $('res').addEventListener('click', e => {
 });
 $('ticker').onclick = openNews;
 cv.addEventListener('click', e => {
-  const r = cv.getBoundingClientRect(); const c = Math.floor((e.clientX - r.left) / cell), rr = Math.floor((e.clientY - r.top) / cell);
-  if (c < 0 || rr < 0 || c >= cols || rr >= rows) return; const i = rr * cols + c;
-  if (w.owner[i] === -2){ toast(MAP.landish[i] ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; }
+  const r = cv.getBoundingClientRect(); const c = Math.floor((e.clientX - r.left - OX) / cell), rr = Math.floor((e.clientY - r.top - OY) / cell);
+  if (c < 0 || rr < 0 || c >= cols || rr >= rows){ const l = landAt(rr, c); if (l !== null && rr >= 0) toast(l ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; } const i = rr * cols + c;
+  if (w.owner[i] === -2){ toast(MAP.landish[i] || landAt(rr, c) ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; }
   selected = i; draw(); openCell(i); fire('cell', i);
 });
 $('help').onclick = showIntro;
@@ -1458,8 +1500,8 @@ function showDebrief(){
   <p style="color:var(--text);font-size:14px">${heads[1]}</p>
   ${type ? `<p style="color:var(--gold);font-weight:800">Your style: ${type}</p>` : ''}
   <div class="grid2"><div class="card"><div class="k">Final territory</div><div class="v">${l} tiles</div></div><div class="card"><div class="k">States left in the land</div><div class="v">${ps.length} <span style="font-size:12px;color:var(--dim)">of ${startStates}</span></div></div></div>
-  ${spark(hist.map(h => h.alive), '#ffcf4a', 'States in the land')}
-  ${spark(hist.map(h => h.land[0]), '#4ee3a0', 'Your territory')}
+  ${spark(hist.map(h => h.alive), '#d9b25a', 'States in the land')}
+  ${spark(hist.map(h => h.land[0]), '#8fc5a0', 'Your territory')}
   <div class="kv">Where your coin went: <span><b>${Math.round(sh.a * 100)}%</b> soldiers</span><span><b>${Math.round(sh.s * 100)}%</b> institutions</span><span><b>${Math.round(sh.r * 100)}%</b> Aura</span></div>
   <p>${why}</p>${ch}
   <p><b>Think about it:</b> Why did the number of states keep falling even though no one planned it? What would have had to be different for the city-state strategy to survive?</p>
@@ -1487,7 +1529,7 @@ window.addEventListener('resize', refreshCoach); document.addEventListener('scro
 function targetRect(t){
   if (!t) return null;
   if (typeof t === 'string'){ const e = document.querySelector(t); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }
-  if (t.cell != null){ const r = cv.getBoundingClientRect(); return { x: r.left + (t.cell % cols) * cell, y: r.top + Math.floor(t.cell / cols) * cell, w: cell, h: cell }; }
+  if (t.cell != null){ const r = cv.getBoundingClientRect(); return { x: r.left + OX + (t.cell % cols) * cell, y: r.top + OY + Math.floor(t.cell / cols) * cell, w: cell, h: cell }; }
   return t;
 }
 // Spotlight card. opt: next (button label), onNext, tap (hole stays interactive), dim:false (no darkening, still blocks taps),
@@ -1948,7 +1990,7 @@ window.__av = avatarSVG;
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault()));
 let lastTouchEnd = 0;
 document.addEventListener('touchend', e => { const now = Date.now(), b = e.target.closest && e.target.closest('button'); if (b && now - lastTouchEnd < 400){ e.preventDefault(); b.click(); } lastTouchEnd = now; }, { passive: false });
-window.__g = () => ({ w, cell, cols });
+window.__g = () => ({ w, cell, cols, ox: OX, oy: OY });
 window.addEventListener('resize', () => { layout(); render(); });
 newGame(); showModeSelect();
 })();
