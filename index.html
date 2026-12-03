@@ -1558,8 +1558,7 @@ async function landingLesson(){
   await act('#rm', 'Tap <b>Cancel</b> to leave this one alone.', 'close', null, '', nd);
   await act({ cell: Wc }, 'Now tap this tile just south of it.', 'cell', i => i === Wc, Wc, nd);
   await say('#sheet .kv', `<b>${pW.name}</b> has ${pW.soldiers} soldiers and a treasury of <b>${pW.coin} coins</b>. It is only one tile, so whoever takes it <b>seizes the whole treasury</b>. That's a lot of coin you could use to invest in soldiers or spruce up your Aura. However, ${pW.name} can also use this coin to buy soldiers to defend itself or attack other states.`, null, { also: map });
-  await act('#p', 'Press <b>+</b> until all 12 are assigned.', 'step', n => n >= 12, 12, nd);
-  await say('#odds', `Your chances are about <b>${odds(12, Math.min(pW.soldiers, 13))}%</b>. Tempting, but a failed landing would cost you most of your warband, so landing here won't be wise.`, null, { also: map });
+  await say('#sheet .kv', `Tempting, but this port is well defended: with only 12 warriors a failed landing would cost you most of your warband, so landing here won't be wise.`, null, { also: map });
   await act('#rm', 'Tap <b>Cancel</b>.', 'close', null, '', nd);
   await act({ cell: Rc }, 'One more. Tap this tile on the south coast.', 'cell', i => i === Rc, Rc, nd);
   await say('#sheet .kv', `<b>${pR.name}</b> is a trading port with only <b>${pR.soldiers} soldiers</b> but <b>${pR.coin} coins</b> in its treasury. Weakly defended and rich: the best landing on this coast.`, null, { also: map });
