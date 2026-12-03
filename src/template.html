@@ -6,6 +6,8 @@
 <title>The Racket</title>
 <style>
 :root{--bg:#0a0f22;--panel:#141b36;--panel2:#1c2547;--line:#2b3668;--text:#eef1ff;--dim:#9aa6d6;--gold:#ffcf4a;--red:#ff5d6c;--green:#4ee3a0;--blue:#58a6ff;--violet:#b48cff}
+#toast{position:fixed;left:50%;top:14%;transform:translateX(-50%);max-width:80vw;background:#0b1024;color:#fff;border:1px solid #8fd0ff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.show{opacity:1}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
@@ -403,6 +405,8 @@ function pruneOrders(){
   const arr = []; for (const [c, n] of orders) arr.push({cell:c, n});
   const ok = E.validOrders(w, me, arr); orders = new Map(ok.map(o => [o.cell, o.n]));
 }
+let toastT = 0;
+function toast(m){ let e = $('toast'); if (!e){ e = document.createElement('div'); e.id = 'toast'; document.body.appendChild(e); } e.textContent = m; e.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('show'), 1800); }
 function nearMine(c){ return w.nbr[c].some(x => w.owner[x] === 0 || orders.has(x)); }
 function eligible(c){ if (w.owner[c] === -2 || w.owner[c] === 0) return false; if (w.turn === 0 && E.land(w, 0) === 0) return !!w.coastal[c]; return nearMine(c); }
 
@@ -424,7 +428,8 @@ function draw(){
   ctx.fillStyle = MED ? '#a9c0b6' : '#0d1530'; ctx.fillRect(0, 0, cell * cols, cell * rows);
   for (let i = 0; i < o.length; i++){
     const x = (i % cols) * cell, y = ((i / cols) | 0) * cell;
-    if (o[i] === -2){ if (MED && !MAP.landish[i]){ ctx.strokeStyle = 'rgba(42,59,48,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.35 + k * .35), wx = x + cell * (.2 + k * .12); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); } if (MAP.landish[i]){ ctx.fillStyle = MED ? '#d3c08a' : '#242c4d'; ctx.fillRect(x, y, cell, cell); } continue; }
+    if (o[i] === -2){ if (MED && !MAP.landish[i]){ ctx.strokeStyle = 'rgba(42,59,48,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.35 + k * .35), wx = x + cell * (.2 + k * .12); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); } if (MAP.landish[i]){ ctx.fillStyle = MED ? '#d3c08a' : '#2a3150'; ctx.fillRect(x, y, cell, cell); if (!MED){ ctx.strokeStyle = 'rgba(255,255,255,.08)'; ctx.lineWidth = 1; ctx.beginPath(); for (let k = -1; k < 4; k++){ ctx.moveTo(x + k * cell / 3, y + cell); ctx.lineTo(x + k * cell / 3 + cell, y); } ctx.save(); ctx.beginPath(); ctx.rect(x, y, cell, cell); ctx.clip(); ctx.stroke(); ctx.restore(); } }
+      else if (!MED){ ctx.fillStyle = '#0f4a86'; ctx.fillRect(x, y, cell, cell); ctx.strokeStyle = 'rgba(190,225,255,.35)'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let k = 0; k < 2; k++){ const wy = y + cell * (.34 + k * .34), wx = x + cell * (.16 + k * .14); ctx.moveTo(wx, wy); ctx.quadraticCurveTo(wx + cell * .13, wy - cell * .1, wx + cell * .26, wy); ctx.quadraticCurveTo(wx + cell * .39, wy + cell * .1, wx + cell * .52, wy); } ctx.stroke(); } continue; }
     ctx.fillStyle = colOf(o[i]); ctx.fillRect(x, y, cell, cell);
     if (o[i] === -1){ ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x + cell*.35, y + cell*.35, cell*.3, cell*.3); }
     if (MAP.fr && MAP.fr[i]){ ctx.fillStyle = 'rgba(255,255,255,.4)'; ctx.fillRect(x + cell*.1, y + cell*.1, Math.max(2, cell*.13), Math.max(2, cell*.13)); }
@@ -448,6 +453,15 @@ function draw(){
     if (r === rows - 1 || o[i + cols] === -2){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); }
   }
   ctx.stroke();
+  // shoreline: a light edge where land meets open sea
+  if (!MED){ ctx.strokeStyle = 'rgba(200,232,255,.9)'; ctx.lineWidth = Math.max(2, cell / 8); ctx.beginPath();
+    const sea = j => o[j] === -2 && !MAP.landish[j];
+    for (let i = 0; i < o.length; i++){ if (o[i] === -2) continue; const c = i % cols, r = (i / cols) | 0, x = c * cell, y = r * cell;
+      if (c > 0 && sea(i - 1)){ ctx.moveTo(x, y); ctx.lineTo(x, y + cell); }
+      if (c < cols - 1 && sea(i + 1)){ ctx.moveTo(x + cell, y); ctx.lineTo(x + cell, y + cell); }
+      if (r > 0 && sea(i - cols)){ ctx.moveTo(x, y); ctx.lineTo(x + cell, y); }
+      if (r < rows - 1 && sea(i + cols)){ ctx.moveTo(x, y + cell); ctx.lineTo(x + cell, y + cell); } }
+    ctx.stroke(); }
   // player outline
   ctx.strokeStyle = MED ? '#f6d04d' : '#fff'; ctx.lineWidth = Math.max(1.5, cell / 9); ctx.beginPath();
   for (let i = 0; i < o.length; i++){
@@ -658,7 +672,7 @@ $('ticker').onclick = openNews;
 cv.addEventListener('click', e => {
   const r = cv.getBoundingClientRect(); const c = Math.floor((e.clientX - r.left) / cell), rr = Math.floor((e.clientY - r.top) / cell);
   if (c < 0 || rr < 0 || c >= cols || rr >= rows) return; const i = rr * cols + c;
-  if (w.owner[i] === -2) return;
+  if (w.owner[i] === -2){ toast(MAP.landish[i] ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; }
   selected = i; draw(); openCell(i); fire('cell', i);
 });
 $('help').onclick = showIntro;
