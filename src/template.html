@@ -1053,16 +1053,49 @@ function finale1(){
 
 /* ---------- chances 2 and 3 ---------- */
 SPECS[2] = { player: { soldiers: 12, coin: 0 },
-  layout: ['....___...', '...R__BB..', '._CCC_BBB.', '._CCC__BB.', '..______._', '.._AAAA_..', '.._AAAAAA_', '...AAAAA..', '..........', '..........', '..........'],
-  pols: { A:{name:'Toulouse', soldiers:8, coin:12, state:2}, B:{name:'Vermandois', soldiers:5, coin:8, state:1}, C:{name:'Maine', soldiers:6, coin:8, state:1}, R:{name:'Aunis', soldiers:2, coin:20} } };
+  layout: ['....___...', '...R__BB..', '._CCC_BBB.', '._CCCBBBB.', '..CCBBBB._', '.._AAAA_..', '.._AAAAAA_', '...AAAAA..', '..........', '..........', '..........'],
+  pols: { A:{name:'Toulouse', soldiers:8, coin:12, state:2}, B:{name:'Vermandois', soldiers:7, coin:8, state:1}, C:{name:'Maine', soldiers:8, coin:8, state:1}, R:{name:'Aunis', soldiers:2, coin:20} } };
 SPECS[3] = { player: { soldiers: 6, coin: 0 },
-  layout: ['....DDD...', '...BDDDB..', '.._BBBBB..', '.._BBB....', '..__AAA...', '..R_AAC...', '..___.....', '..........', '..........', '..........', '..........'],
-  pols: { A:{name:'Brittany', soldiers:12, coin:4, state:0}, B:{name:'Vermandois', soldiers:4, coin:6, state:0}, C:{name:'Maine', soldiers:3, coin:4, state:0}, R:{name:'Aunis', soldiers:2, coin:30}, D:{name:'Burgundy', soldiers:4, coin:8, state:2} } };
+  layout: ['....DDD...', '...BDDDB..', '.._BBBBBB.', '.._BBBBB..', '..__AAA...', '..R_AAC...', '..___.....', '..........', '..........', '..........', '..........'],
+  pols: { A:{name:'Brittany', soldiers:12, coin:4, state:0}, B:{name:'Vermandois', soldiers:6, coin:6, state:0}, C:{name:'Maine', soldiers:3, coin:4, state:0}, R:{name:'Aunis', soldiers:2, coin:30}, D:{name:'Burgundy', soldiers:4, coin:8, state:2} } };
 function fullSlide(html, label){ return new Promise(res => { openFull(html + `<button class="btn" style="width:100%;margin-top:14px" id="fs">${label}</button>`); $('fs').onclick = () => { closeFull(); res(); }; }); }
 function rivalGrowth(inst){
   for (const L of ['A', 'B', 'C', 'D']){ if (w.idOf[L] === undefined) continue; const p = pol(L); if (!p.alive) continue; if (inst || L === 'D'){ p.state += 1; p.coin += 2; } if (L !== 'A') p.soldiers += 1;
-    if (story.expand){ expand(L, 1); if (story.reachL === L && !march(L, 2, 0)) march(L, 2, 'any'); } }
+    if (story.expand){ expand(L, story.reachL === L ? 2 : 1); if (story.reachL === L){ eatBuffer(L); if (!march(L, 2, 0)) march(L, 2, 'any'); p.soldiers = Math.max(p.soldiers, Math.ceil(E.settleCalc(w, p).income * 0.6)); reachBoost(L); } } }
   render();
+}
+/* The hostile adversary eats into the buffer states, nearest to you first. */
+function eatBuffer(L){
+  const id = w.idOf[L], P = pol(L), mine = E.cellsOf(w, 0); if (!mine.length || !P.alive) return;
+  const my = mine.reduce((a, c) => a + Math.floor(c / MAP.cols), 0) / mine.length, mx = mine.reduce((a, c) => a + c % MAP.cols, 0) / mine.length;
+  let best = -1, bd = 1e9;
+  for (let i = 0; i < w.owner.length; i++){ const ow = w.owner[i]; if (ow <= 0 || ow === id || !w.nbr[i].some(n => w.owner[n] === id)) continue; if (pol2(ow).soldiers * 1.2 > P.soldiers) continue;
+    const d = Math.abs(Math.floor(i / MAP.cols) - my) + Math.abs(i % MAP.cols - mx); if (d < bd){ bd = d; best = i; } }
+  if (best >= 0) w.owner[best] = id;
+}
+const pol2 = id => w.pols[id];
+/* Tiles whose loss would cut a state in two. */
+function cutSet(id){
+  const cs = E.cellsOf(w, id), out = new Set(); if (cs.length < 3) return out;
+  for (const c of cs){ const rest = cs.filter(x => x !== c), seen = new Set([rest[0]]), st = [rest[0]];
+    while (st.length){ const x = st.pop(); for (const n of w.nbr[x]) if (w.owner[n] === id && n !== c && !seen.has(n)){ seen.add(n); st.push(n); } }
+    if (seen.size < rest.length) out.add(c); }
+  return out;
+}
+/* If you could reach a tile that would split the adversary within one turn (soldiers plus the coin you could still spend, after paying for the buffer states in the way), it arms to 1.5 times what you could commit there, and keeps the coin to pay for it. */
+function reachBoost(L){
+  const id = w.idOf[L], P = pol(L), o = w.owner, N = o.length, cut = cutSet(id), S = me.soldiers + me.coin;
+  const per = ow => Math.ceil(1.6 * (w.pols[ow].soldiers / Math.max(1, E.land(w, ow)))) + 1;
+  const cost = c => o[c] === -1 ? 1 : (o[c] === id && cut.has(c)) ? Math.ceil(0.4 * P.soldiers) + 1 : per(o[c]);
+  const dist = new Array(N).fill(1e9), done = new Array(N).fill(false);
+  for (let i = 0; i < N; i++) if (o[i] === 0) for (const n of w.nbr[i]){ const ow = o[n]; if (ow === -2 || ow === 0) continue; dist[n] = Math.min(dist[n], cost(n)); }
+  for (;;){ let u = -1, b = 1e9; for (let i = 0; i < N; i++) if (!done[i] && dist[i] < b){ b = dist[i]; u = i; } if (u < 0) break; done[u] = true;
+    for (const n of w.nbr[u]){ const ow = o[n]; if (ow === -2 || ow === 0 || done[n]) continue; const d = dist[u] + cost(n); if (d < dist[n]) dist[n] = d; } }
+  let best = -1; for (const c of cut) if (dist[c] < 1e9 && (best < 0 || dist[c] < dist[best])) best = c;
+  if (best < 0 || dist[best] > S) return;
+  const buf = dist[best] - cost(best);
+  P.soldiers = Math.max(P.soldiers, Math.ceil(1.5 * (S - buf)));
+  P.coin = Math.max(P.coin, Math.ceil(P.soldiers / 3) + 4);
 }
 function strike(attLetter, k){
   const id = w.idOf[attLetter], A = w.pols[id], mine = E.cellsOf(w, 0); if (!mine.length || !A.alive) return;
@@ -1094,7 +1127,14 @@ function march(L, k, target){
 }
 async function turnLoop(phase, html, gate, pre){
   story.phase = phase; story.gate = gate || null; story.pre = pre || null; render();
-  if (/^L[23]/.test(phase)) { const early = /^L[23][ab]$/.test(phase); w.rig = (c, att, holder, a, d, pw) => att === 0 && holder > 0 ? w.R() < (early ? Math.min(1, pw * 1.2 + 0.1) : Math.pow(pw, 1.6)) : undefined; } /* odds: kind at first, then against you */
+  if (/^L[23]/.test(phase)) { const early = /^L[23][ab]$/.test(phase); const thr = story.reachL ? w.idOf[story.reachL] : -9;
+    /* odds: kind at first, then against you. The nearer a tile is to the adversary, the worse your odds, until its army can stand on its own. */
+    w.rig = (c, att, holder, a, d, pw) => { if (!(att === 0 && holder > 0)) return undefined;
+      if (holder === thr && E.cellsOf(w, thr).length <= 4) return false;
+      const base = early ? Math.min(1, pw * 1.2 + 0.1) : Math.pow(pw, 1.6);
+      const q = thr >= 0 ? w.pols[thr].soldiers / Math.max(1, me.soldiers) : 1, f = Math.min(1, Math.max(0, (1.2 - q) / 0.6));
+      const depth = Math.max(0, (Math.floor(c / MAP.cols) - story.lrow) * story.lsg);
+      return w.R() < base * Math.max(0.05, 1 - 0.25 * f * depth); }; }
   if (html) await advice(html);
   await waitFor('turnEnd'); story.gate = null; story.pre = null; w.rig = null; w.scriptOrders = {};
 }
@@ -1104,7 +1144,7 @@ async function landTurn(n, text){
   await advice(text); await waitFor('turnEnd'); story.gate = null; w.rig = null;
 }
 async function life2(){
-  story.lock = { state: true, art: true }; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.expand = true; story.reachL = 'A'; setBar(LIFE_TITLE[2]);
+  story.lock = { state: true, art: true }; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.expand = true; story.reachL = 'A'; story.lrow = 1; story.lsg = 1; setBar(LIFE_TITLE[2]);
   freshWorld(2); stage('Another chance begins on a northern shore.');
   await fullSlide(`<h2 style="text-align:center">Another chance</h2>
     <div style="width:140px;height:168px;margin:10px auto">${avatarSVG(0, 1)}</div>
@@ -1135,16 +1175,16 @@ async function life2(){
     rivalGrowth(true);
   }
   if (me.alive){
-    const t = conquerNear('A'); A().state += 2; A().coin += 20; A().soldiers = Math.max(me.soldiers * 2, 16); render();
+    const t = conquerNear('A'); A().state += 2; A().coin += 20; A().soldiers = Math.max(A().soldiers, me.soldiers * 2, 16); render();
     await turnLoop('L2d', `<b>${A().name}</b> ${t ? `has conquered ${pol(t).name} and ` : ''}is spending its taxes on <b>institutions and soldiers</b>. Its income is now ${E.settleCalc(w, A()).income} against your ${E.settleCalc(w, me).income}, and its army holds ${A().soldiers} soldiers. ${touchesMe('A') ? 'Its border now touches your land.' : 'It is marching north toward you.'}`, null, () => strike('A', 1));
   }
   if (me.alive){
-    const t = conquerNear('A'); A().state += 1; A().coin += 20; A().soldiers = Math.max(me.soldiers * 3, 30); render();
-    await turnLoop('L2e', `${t ? `<b>${A().name}</b> has now conquered ${pol(t).name} too.` : `<b>${A().name}</b> keeps growing.`} It has ${A().state} institutions, an income of ${E.settleCalc(w, A()).income} and ${A().soldiers} soldiers. You cannot afford to match it.`, null, () => strike('A', 2));
+    const t = conquerNear('A'); A().state += 1; A().coin += 20; A().soldiers = Math.max(A().soldiers, me.soldiers * 3, 30); render();
+    await turnLoop('L2e', `${t ? `<b>${A().name}</b> has now conquered ${pol(t).name} too.` : `<b>${A().name}</b> keeps growing.`} It has ${A().state} institutions, an income of ${E.settleCalc(w, A()).income} and ${A().soldiers} soldiers, against your income of ${E.settleCalc(w, me).income} and ${me.soldiers} soldiers.${E.settleCalc(w, A()).income > E.settleCalc(w, me).income ? ' You cannot afford to match it.' : ''}`, null, () => strike('A', 2));
   }
   if (me.alive){
-    A().soldiers = Math.max(me.soldiers * 4, 40);
-    await turnLoop('L2f', `${A().name}'s army is now more than <b>${Math.floor(A().soldiers / Math.max(1, me.soldiers))} times</b> yours. There is nothing left to hold it back.`, null, () => strike('A', 99));
+    A().soldiers = Math.max(A().soldiers, me.soldiers * 4, 40);
+    await turnLoop('L2f', `${A().name}'s army (${A().soldiers} soldiers) is now ${A().soldiers >= 2 * me.soldiers ? `more than <b>${Math.floor(A().soldiers / Math.max(1, me.soldiers))} times</b> the size of yours (${me.soldiers})` : `larger than yours (${me.soldiers})`}. Your soldiers cannot hold it back.`, null, () => strike('A', 99));
   }
   await slide(`<h2 style="text-align:center">Kingdom conquered</h2>
     <div style="width:130px;height:156px;margin:6px auto">${avatarSVG(me.art, 1)}</div>
@@ -1153,7 +1193,7 @@ async function life2(){
   story.lives.push({ look: 1, art: me.art, kind: 'empire' });
 }
 async function life3(){
-  story.lock = { art: true }; story.maxSoldiers = null; story.wageCap = false; story.expand = true; story.reachL = 'D'; story.gate = null; story.onBuy = null; setBar(LIFE_TITLE[3]);
+  story.lock = { art: true }; story.maxSoldiers = null; story.wageCap = false; story.expand = true; story.reachL = 'D'; story.lrow = 5; story.lsg = -1; story.gate = null; story.onBuy = null; setBar(LIFE_TITLE[3]);
   freshWorld(3); stage('Another chance begins on the same shore.');
   await fullSlide(`<h2 style="text-align:center">Another chance</h2>
     <div style="width:140px;height:168px;margin:10px auto">${avatarSVG(0, 2)}</div>
@@ -1177,15 +1217,15 @@ async function life3(){
     rivalGrowth(false);
   }
   if (me.alive){
-    D().soldiers = Math.max(me.soldiers * 3, 20); D().coin += 6; render();
+    D().soldiers = Math.max(D().soldiers, me.soldiers * 3, 20); D().coin += 6; render();
     await turnLoop('L3d', `<b>Burgundy</b> ${story.gotB ? 'has conquered ' + pol(story.gotB).name + ' and ' : ''}${touchesMe('D') ? '<b>borders</b> your land' : 'is marching toward your land'}. It is poorer than you, but it has put its coin into soldiers: <b>${D().soldiers}</b> of them, against your ${me.soldiers}. It is about to attack.`, null, () => strike('D', 1));
   }
   if (me.alive){
-    D().soldiers = Math.max(me.soldiers * 4, 30); render();
+    D().soldiers = Math.max(D().soldiers, me.soldiers * 4, 30); render();
     await turnLoop('L3e', `Burgundy's army now stands at <b>${D().soldiers}</b>. Your riches cannot stop an army they cannot buy in time.`, null, () => strike('D', 2));
   }
   if (me.alive){
-    D().soldiers = Math.max(me.soldiers * 5, 40);
+    D().soldiers = Math.max(D().soldiers, me.soldiers * 5, 40);
     await turnLoop('L3f', `The last of your land is under attack.`, null, () => strike('D', 99));
   }
   await slide(`<h2 style="text-align:center">Kingdom conquered</h2>
