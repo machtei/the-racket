@@ -1376,7 +1376,14 @@ function showMenu(){
   <button class="btn alt" id="mh">How to play</button>
   <button class="btn alt" id="mt">Look: ${MED ? 'Medieval tapestry (tap for classic)' : 'Classic (tap for medieval)'}</button>
   <button class="btn alt" id="mm">Switch mode (story / free play)</button>
-  <button class="btn alt" id="mx" style="color:#ff8a96">Restart game</button></div>`);
+  ${story ? '<button class="btn alt" id="ml">Restart level</button>' : ''}
+  <button class="btn alt" id="mx" style="color:#ff8a96">${story ? 'Restart story from level 1' : 'Restart game'}</button></div>`);
+  if (story) $('ml').onclick = () => {
+    openSheet(`<h2>Restart this level?</h2><p>You will start this level again from the beginning. Levels you have already finished stay finished.</p>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="rc" style="flex:1">Keep playing</button><button class="btn" id="ry" style="flex:1">Restart level</button></div>`);
+    $('rc').onclick = closeSheet;
+    $('ry').onclick = () => { const c = story.cur || 1; closeSheet(); startStory(c, story.lives.slice(0, c - 1)); };
+  };
   $('mr').onclick = closeSheet;
   $('mn').onclick = openNews;
   $('mh').onclick = showIntro;
@@ -1585,7 +1592,7 @@ async function landingLesson(){
   await bubble(`<b>Success!</b> Your warriors took <b>${pR.name}</b> and seized its treasury of <b>${loot} coins</b>.`);
 }
 async function life1(){
-  story.lock = { state: true }; story.maxSoldiers = null; story.gate = null; story.phase = 'tour'; setBar(LIFE_TITLE[1]);
+  story.cur = 1; story.lock = { state: true }; story.maxSoldiers = null; story.gate = null; story.phase = 'tour'; setBar(LIFE_TITLE[1]);
   freshWorld(1); await interfaceTour(); story.phase = 'landing'; await landingLesson();
   await say('#rep', 'This is your <b>battle report</b>. The numbered badges on the map show where you fought: green ✓ means you won. Tap a row for the details.', null, { dim: false });
   /* round 2: defence */
@@ -1725,7 +1732,7 @@ async function landTurn(n, text){
   await advice(text); await waitFor('turnEnd'); story.gate = null; w.rig = null;
 }
 async function life2(){
-  story.lock = { state: true, art: true }; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.expand = true; story.reachL = 'A'; story.lrow = 1; story.lsg = 1; setBar(LIFE_TITLE[2]);
+  story.cur = 2; story.lock = { state: true, art: true }; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.expand = true; story.reachL = 'A'; story.lrow = 1; story.lsg = 1; setBar(LIFE_TITLE[2]);
   freshWorld(2); stage('Another chance begins on a northern shore.');
   await fullSlide(`<h2 style="text-align:center">Another chance</h2>
     <div style="width:140px;height:168px;margin:10px auto">${avatarSVG(0, 1)}</div>
@@ -1774,7 +1781,7 @@ async function life2(){
   story.lives.push({ look: 1, art: me.art, kind: 'empire' });
 }
 async function life3(){
-  story.lock = { art: true }; story.maxSoldiers = null; story.wageCap = false; story.expand = true; story.reachL = 'D'; story.lrow = 5; story.lsg = -1; story.gate = null; story.onBuy = null; setBar(LIFE_TITLE[3]);
+  story.cur = 3; story.lock = { art: true }; story.maxSoldiers = null; story.wageCap = false; story.expand = true; story.reachL = 'D'; story.lrow = 5; story.lsg = -1; story.gate = null; story.onBuy = null; setBar(LIFE_TITLE[3]);
   freshWorld(3); stage('Another chance begins on the same shore.');
   await fullSlide(`<h2 style="text-align:center">Another chance</h2>
     <div style="width:140px;height:168px;margin:10px auto">${avatarSVG(0, 2)}</div>
@@ -1820,7 +1827,7 @@ async function life3(){
 SPECS[4] = { layout: ['..........', '...AAB....', '..A_BB....', '..__CC....', '..__CC....', '..R_......', '..___.....', '..........', '..........', '..........', '..........'],
   pols: { A:{name:'Brittany', soldiers:5, coin:8, state:1}, B:{name:'Vermandois', soldiers:4, coin:6, state:1}, C:{name:'Maine', soldiers:5, coin:8, state:0}, R:{name:'Aunis', soldiers:2, coin:24} } };
 async function life4(){
-  story.lock = {}; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.pre = null; story.expand = false; story.reachL = null; setBar(LIFE_TITLE[4]);
+  story.cur = 4; story.lock = {}; story.maxSoldiers = null; story.wageCap = false; story.gate = null; story.onBuy = null; story.pre = null; story.expand = false; story.reachL = null; setBar(LIFE_TITLE[4]);
   freshWorld(4); w.scripted = false; w.noEnd = true; stage('One last chance begins on the same shore.');
   const base = {}; for (const p of w.pols) base[p.id] = p.soldiers;
   story.tame = () => { for (const p of w.pols){ if (p.isPlayer || !p.alive) continue; p.soldiers = Math.min(p.soldiers, Math.round((base[p.id] || 3) + 0.15 * (w.turn + 1))); if (p.coin > 12) p.coin = 12; } render(); };
@@ -1919,15 +1926,14 @@ function showLore(){
   <button class="btn" style="width:100%;margin-top:6px" id="st">Set sail</button>`);
   $('st').onclick = () => { heroName = ($('nm').value || 'Smågöra').trim().slice(0, 14); closeFull(); startStory(); };
 }
-function startStory(from){
-  ctl.w = []; hideCoach(); document.body.classList.remove('tut'); document.body.classList.add('smode'); story = { lives: [], lock: {}, maxSoldiers: null, pre: null, gate: null }; closeSheet();
+function startStory(from, keep){
+  ctl.w = []; hideCoach(); closeFull(); document.body.classList.remove('tut'); document.body.classList.add('smode'); story = { lives: keep || [], lock: {}, maxSoldiers: null, pre: null, gate: null }; closeSheet();
   runStory(from || 1);
 }
 async function runStory(from){
   const S = story;
-  if (from > 1) story.lives.push({ look: 0, art: 0, kind: 'aura' });
-  if (from > 2) story.lives.push({ look: 1, art: 0, kind: 'empire' });
-  if (from > 3) story.lives.push({ look: 2, art: 0, kind: 'city' });
+  const PH = [{ look: 0, art: 0, kind: 'aura' }, { look: 1, art: 0, kind: 'empire' }, { look: 2, art: 0, kind: 'city' }];
+  while (story.lives.length < from - 1) story.lives.push(PH[story.lives.length]);
   if (from <= 1){ await life1(); if (story !== S) return; }
   if (from <= 2){ await life2(); if (story !== S) return; }
   if (from <= 3){ await life3(); if (story !== S) return; }
