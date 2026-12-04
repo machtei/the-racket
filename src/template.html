@@ -118,6 +118,8 @@ body.smode #ticker{display:none}
 @media (prefers-reduced-motion:reduce){#avatarBtn svg{animation:none}#thought{transition:none}}
 #sbar{display:none;margin:2px 8px 0;padding:4px 9px;font-size:11px;font-weight:700;color:var(--gold);background:rgba(255,207,74,.1);border:1px solid rgba(255,207,74,.35);border-radius:10px;text-align:center}
 #coach{position:fixed;inset:0;z-index:60;pointer-events:none}
+#menuBtn{position:relative;z-index:61}
+body.menuopen #coach{display:none!important}
 #coach .sh{position:fixed;background:rgba(4,6,18,.84);pointer-events:auto}
 #coach .sh.clear{background:transparent}
 #coach .hl{position:fixed;border:2px solid var(--gold);border-radius:10px;box-shadow:0 0 0 4px rgba(217,178,90,.24);pointer-events:none;animation:cpulse 1.6s ease-in-out infinite}
@@ -541,7 +543,8 @@ function draw(){
     ctx.fillStyle = '#fff'; ctx.font = `800 ${Math.max(9, cell * .55)}px system-ui`; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 3;
     ctx.strokeText(n, x + cell / 2, y + cell / 2 + 1); ctx.fillText(n, x + cell / 2, y + cell / 2 + 1);
   }
-  drawRep();
+  const fallen = !w.pols[0].alive; if (fallen) flash.clear();
+  if (!fallen) drawRep();
   if (selected != null){
     const x = (selected % cols) * cell, y = ((selected / cols) | 0) * cell;
     if (!MED){ ctx.strokeStyle = '#2a2118'; ctx.lineWidth = 5.5; ctx.strokeRect(x + 1.5, y + 1.5, cell - 3, cell - 3); }
@@ -718,7 +721,23 @@ cv.addEventListener('click', e => {
   selected = i; draw(); openCell(i); fire('cell', i);
 });
 $('help').onclick = showIntro;
-$('menuBtn').onclick = showMenu;
+let menuStash = null, mute = 0;
+function dropStash(){ menuStash = null; mute = 0; document.body.classList.remove('menuopen'); }
+function restoreStash(){
+  const st = menuStash; menuStash = null; mute = 0; const sh = $('sheet'); sh.innerHTML = ''; delete sh.dataset.lock;
+  if (st.had){ sh.appendChild(st.frag); if (st.lock) sh.dataset.lock = st.lock; $('ov').classList.add('show'); selected = st.sel; } else { $('ov').classList.remove('show'); selected = null; }
+  document.body.classList.remove('menuopen'); draw();
+}
+$('menuBtn').onclick = () => {
+  if (!menuStash){
+    const sh = $('sheet'), had = $('ov').classList.contains('show'), frag = document.createDocumentFragment();
+    menuStash = { had, sel: selected, lock: sh.dataset.lock, frag };
+    while (sh.firstChild) frag.appendChild(sh.firstChild);
+    delete sh.dataset.lock; mute++;
+    document.body.classList.add('menuopen');
+  }
+  showMenu();
+};
 $('end').onclick = () => {
   if (story && story.gate){ const m = story.gate(); if (m){ notice(m); return; } }
   if (isLanding() && !orders.size){
@@ -729,7 +748,7 @@ $('end').onclick = () => {
 };
 
 function openSheet(html){ $('sheet').innerHTML = html; $('ov').classList.add('show'); fire('open'); }
-function closeSheet(){ $('ov').classList.remove('show'); selected = null; draw(); fire('close'); }
+function closeSheet(){ if (menuStash){ restoreStash(); return; } $('ov').classList.remove('show'); selected = null; draw(); fire('close'); }
 $('ov').addEventListener('click', e => { if (e.target.id === 'ov' && !$('sheet').dataset.lock) closeSheet(); });
 window.__close = closeSheet;
 
@@ -808,7 +827,7 @@ function openCell(i){
   $('m').onclick = () => { n = Math.max(0, n - 1); up(); fire('step', n); };
   $('p').onclick = () => { n = Math.min(avail, n + 1); up(); fire('step', n); };
   $('rm').onclick = () => { orders.delete(i); pruneOrders(); closeSheet(); render(); };
-  $('go').onclick = () => { if (n < 1){ return; } orders.set(i, n); pruneOrders(); closeSheet(); render(); fire('order'); };
+  $('go').onclick = () => { if (n < 1){ return; } orders.set(i, n); pruneOrders(); closeSheet(); render(); fire('order'); if (isLanding()) $('end').onclick(); };
 }
 
 /* ---------- turn resolution ---------- */
@@ -947,7 +966,7 @@ function showDebrief(){
 let story = null;
 const ctl = { w: [] };
 function waitFor(kind, pred){ return new Promise(res => ctl.w.push({ kind, pred, res })); }
-function fire(kind, arg){ if (!ctl.w.length) return; const keep = []; for (const x of ctl.w){ if (x.kind === kind && (!x.pred || x.pred(arg))) x.res(arg); else keep.push(x); } ctl.w = keep; }
+function fire(kind, arg){ if (mute || !ctl.w.length) return; const keep = []; for (const x of ctl.w){ if (x.kind === kind && (!x.pred || x.pred(arg))) x.res(arg); else keep.push(x); } ctl.w = keep; }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const idx = (r, c) => r * cols + c;
 
@@ -1031,16 +1050,11 @@ const LIFE_TITLE = {};
 /* ---------- life 1: Aura and a limited army ---------- */
 async function interfaceTour(){
   await say(null, `<b>Welcome aboard, ${heroName}.</b> Before we sail, here is a quick tour of the screen. Tap <b>Next</b> to move on.`);
-  await say('#nstates', 'States can get conquered or break apart. This counter shows how many <b>independent states</b> remain in this land.');
-  await say('#fr', 'Your progress. <b>Gold</b> is the share of France you hold and <b>blue</b> is the leading rival. Unify France before they do.');
-  await explore('#mapWrap', 'The <b>map</b>. Each colour is a state. Your land will have a white outline, and dashed outlines mark tiles you can attack. Tapping any tile shows who owns it and how strong they are. The shield on your land shows how many soldiers stay home to defend your kingdom.', true);
-  await say('[data-tile=coin]', '<b>Funds</b>: your coin. <span style="color:#16a34a;font-weight:800">Green</span> is your income per turn and <span style="color:#dc2626;font-weight:800">red</span> is your expenses: the wages you pay your soldiers. <b>White</b> is the funds you can spend this turn.');
-  await say('[data-tile=land]', '<b>Tiles</b>: the land you hold. Every tile pays <b>1 coin</b> per turn.');
-  await say('[data-tile=army]', '<b>Soldiers</b>: the big number is how many are free to defend. Use <b>+</b> and <b>−</b> to buy or refund them this turn. Every 3 soldiers cost 1 coin in wages per turn.');
+  await explore('#mapWrap', 'This is the <b>map</b>, where each colour represents a state.<br>The dashed tiles are lands you can attack.<br>Tapping enemies will show you how strong they are.', true);
+  await say('[data-tile=coin]', 'This shows you how much <b>coin</b> you can spend each turn. <span style="color:#2f7d4f;font-weight:800">Green</span> is your income and <span style="color:#b4503f;font-weight:800">red</span> is your expenses.');
+  await say('[data-tile=land]', 'The number of lands you own. Each tile pays <b>1 coin</b> per turn.');
+  await say('[data-tile=army]', `Soldiers are necessary for waging war and defending your lands.<br>Use the <b>+</b> to buy more soldiers, but remember: soldiers need to be paid. Each turn you will pay <b>1 coin</b> for each platoon (<b>${w.P.upkeepDiv} soldiers</b>) you own.`);
   await say('[data-tile=court]', '<b>Aura</b>: your level of rizz. Each upgrade costs <b>2 coin</b>. The more you invest in the arts and monuments, the more your avatar will slay!');
-  await explore('#res', 'Tap any of those tiles to learn more about your Aura, land, finances or army.', false);
-  await say('#end', 'When you are ready, press <b>End turn</b>. Income arrives, wages are paid and battles are resolved.');
-  await say('#menuBtn', 'The <b>menu</b> holds the newscast, the rules, restart, and the switch between story and free play.');
 }
 async function landingLesson(){
   const F = idx(2, 1), Wc = idx(4, 2), Rc = idx(5, 2), pF = pol('F'), pW = pol('W'), pR = pol('R'), loot = pR.coin, map = ['#mapWrap'], nd = { dim: false };
@@ -1052,35 +1066,30 @@ async function landingLesson(){
   await say('#odds', `Even with everything you have, your chances are only about <b>${odds(12, Math.min(pF.soldiers, 13))}%</b>. Defenders usually hold, so landing here won't be wise.`, null, { also: map });
   await act('#rm', 'Tap <b>Cancel</b> to leave this one alone.', 'close', null, '', nd);
   await act({ cell: Wc }, 'Now tap this tile just south of it.', 'cell', i => i === Wc, Wc, nd);
-  await say('#sheet .kv', `<b>${pW.name}</b> has ${pW.soldiers} soldiers and a treasury of <b>${pW.coin} coins</b>. It is only one tile, so whoever takes it <b>seizes the whole treasury</b>. That's a lot of coin you could use to invest in soldiers or spruce up your Aura. However, ${pW.name} can also use this coin to buy soldiers to defend itself or attack other states.`, null, { also: map });
-  await say('#sheet .kv', `Tempting, but this port is well defended: with only 12 warriors a failed landing would cost you most of your warband, so landing here won't be wise.`, null, { also: map });
-  await act('#rm', 'Tap <b>Cancel</b>.', 'close', null, '', nd);
+  await say('#sheet .kv', `<b>${pW.name}</b> has <b>${pW.coin} coins</b> and only one tile. Whoever conquers it seizes all of its coin! However, ${pW.name} can always use this coin to buy more soldiers.`, null, { also: map });
+  closeSheet();
   await act({ cell: Rc }, 'One more. Tap this tile on the south coast.', 'cell', i => i === Rc, Rc, nd);
   await say('#sheet .kv', `<b>${pR.name}</b> is a trading port with only <b>${pR.soldiers} soldiers</b> but <b>${pR.coin} coins</b> in its treasury. Weakly defended and rich: the best landing on this coast.`, null, { also: map });
   await act('#p', 'Press <b>+</b> until you have assigned <b>6</b> warriors. The other 6 stay with the ships.', 'step', n => n >= 6, 6, nd);
   await say('#odds', `Now your chances are about <b>${odds(6, Math.min(pR.soldiers, 7))}%</b>. Soldiers that win come home as survivors, and the ones who stay behind keep your boats safe.`, null, { also: map });
+  const landed = waitFor('turnEnd'); w.rig = rigPlayer;
   await act('#go', 'Tap <b>Land here</b>.', 'order', null, '', nd);
-  w.rig = rigPlayer;
-  await act('#end', 'Now press <b>Land!</b>', 'turnEnd', null, '', nd);
-  w.rig = null; document.body.classList.remove('tut');
+  await landed; w.rig = null; document.body.classList.remove('tut');
   await bubble(`<b>Success!</b> Your warriors took <b>${pR.name}</b> and seized its treasury of <b>${loot} coins</b>.`);
 }
 async function life1(){
   story.cur = 1; story.lock = { state: true }; story.maxSoldiers = null; story.gate = null; story.phase = 'tour'; setBar(LIFE_TITLE[1]);
   freshWorld(1); await interfaceTour(); story.phase = 'landing'; await landingLesson();
-  await say('#rep', 'This is your <b>battle report</b>. The numbered badges on the map show where you fought: green ✓ means you won. Tap a row for the details.', null, { dim: false });
   /* round 2: defence */
   mergeInto('F', ['W']); mergeInto('I', ['N']);
   const P = me.soldiers; pol('F').soldiers = P + 1; pol('E').soldiers = P; pol('I').soldiers = P - 1;
   stage('Brittany conquered Normandy, and Vermandois conquered Boulogne.');
   render(); story.phase = 'r2';
-  await bubble(`<b>Round 2: defence.</b> Word of your landing has spread. The kingdom of <b>Brittany</b> has conquered Normandy, and <b>Vermandois</b> has conquered Boulogne. Three rivals now border you.`);
-  await bubble(`Tap a neighbour to see its army. <b>${pol('F').name}</b> has ${pol('F').soldiers} soldiers and <b>${pol('E').name}</b> has ${pol('E').soldiers}. You have <b>${me.soldiers}</b>. A kingdom with a smaller army than its neighbours invites an attack.`);
+  await bubble(`<b>Congratulations, you are now the king of the yellow land!</b> But it is only yours to keep if you can defend it.<br><br>Check out your enemies and make sure your army is slightly larger than theirs.`);
   const strongest = () => Math.max(...['F', 'E', 'I'].map(pol).filter(p => p.alive).map(p => p.soldiers));
   const need = strongest() + 1; story.need = need;
-  await say('[data-tile=army]', `Your army. Each soldier costs <b>1 coin</b>, and every 3 cost 1 coin a turn in wages.`);
   story.gate = () => { const s = strongest(), m = s + 1 - me.soldiers; return me.soldiers <= s ? `Your army (${me.soldiers}) is ${me.soldiers === s ? 'only as big as' : 'smaller than'} your strongest neighbour's (${s}). Recruit at least ${m} more soldier${m > 1 ? 's' : ''} first.` : bought.art < 2 ? 'Spend a little on Aura first and watch your avatar.' : null; };
-  await advice(`Raise your army above your strongest neighbour's (<b>${need}</b> soldiers or more), then spend the rest on <b>Aura</b> to upgrade your avatar. Press <b>End turn</b> when you are ready.`);
+  await advice(`Once you are the strongest, spend all your remaining coin on <b>Aura</b> to build your legacy. Press <b>End turn</b> when you are ready.`);
   await waitFor('turnEnd'); story.gate = null;
   /* round 3: conquest */
   pol('E').soldiers = 4; pol('F').soldiers = me.soldiers + 4; pol('I').soldiers = me.soldiers + 3;
@@ -1215,7 +1224,7 @@ async function life2(){
   await landTurn(2, `You must choose a landing point. By now, you know what to look for: a coastal tile that is <b>weakly defended</b> and <b>rich</b>. Tap a tile, assign your warriors, and press <b>Land!</b>`);
   const A = () => pol('A');
   rivalGrowth(true);
-  await turnLoop('L2a', `Spend your coin on <b>soldiers</b> and use them to take land. Nobody owns the unclaimed tiles beside you, so even a single soldier can take one. Buy at least 3 soldiers, send a few to take land, then press <b>End turn</b>.`,
+  await turnLoop('L2a', `Spend your coin on <b>soldiers</b> and use them to take land. Buy at least 3 soldiers, send a few to take land, then press <b>End turn</b>.`,
     () => bought.soldier < 3 ? 'Buy at least 3 soldiers first.' : orders.size < 1 ? 'Send a soldier to take an unclaimed tile first.' : null);
   rivalGrowth(true); me.coin += 5; render();
   await turnLoop('L2b', `Your army has plundered the land it took: <b>+5 coins</b>. Far to the south, <b>${A().name}</b> has been hiring tax collectors and creeping north. Tap it and compare its income with yours. Keep expanding and recruiting, but notice that your army's wages eat into your income.`,
@@ -1384,8 +1393,8 @@ function showModeSelect(fromMenu){
   $('mf').onclick = () => { closeFull(); startFree(); };
   if (fromMenu) $('mc').onclick = closeFull;
 }
-function toMenu(){ story = null; document.body.classList.remove('smode'); ctl.w = []; hideCoach(); setBar(''); document.body.classList.remove('tut'); curLook = 0; closeSheet(); newGame(); showModeSelect(false); }
-function startFree(){ story = null; document.body.classList.remove('smode'); ctl.w = []; hideCoach(); setBar(''); document.body.classList.remove('tut'); curLook = 0; closeSheet(); newGame(); showIntro(); }
+function toMenu(){ dropStash(); story = null; document.body.classList.remove('smode'); ctl.w = []; hideCoach(); setBar(''); document.body.classList.remove('tut'); curLook = 0; closeSheet(); newGame(); showModeSelect(false); }
+function startFree(){ dropStash(); story = null; document.body.classList.remove('smode'); ctl.w = []; hideCoach(); setBar(''); document.body.classList.remove('tut'); curLook = 0; closeSheet(); newGame(); showIntro(); }
 function showLore(){
   openFull(`<h2>Your story begins</h2>
   <p style="color:var(--text);font-size:15px">You are the leader of a Danish warrior tribe, eager for the spoils of conquest. You and your crew have set sail for a remote coast in the north-west of what will one day be <b>France</b>.</p>
@@ -1401,7 +1410,7 @@ function showLore(){
   $('st').onclick = () => { heroName = ($('nm').value || 'Smågöra').trim().slice(0, 14); closeFull(); startStory(); };
 }
 function startStory(from, keep){
-  ctl.w = []; hideCoach(); closeFull(); document.body.classList.remove('tut'); document.body.classList.add('smode'); story = { lives: keep || [], lock: {}, maxSoldiers: null, pre: null, gate: null }; closeSheet();
+  dropStash(); ctl.w = []; hideCoach(); closeFull(); document.body.classList.remove('tut'); document.body.classList.add('smode'); story = { lives: keep || [], lock: {}, maxSoldiers: null, pre: null, gate: null }; closeSheet();
   runStory(from || 1);
 }
 async function runStory(from){
