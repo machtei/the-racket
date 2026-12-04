@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-famil
 #app{scrollbar-width:none}#app::-webkit-scrollbar{display:none}
 #app{max-width:480px;margin:0 auto;height:100dvh;overflow-y:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 header{display:flex;align-items:center;gap:8px;padding:8px 10px}
-.title{font-weight:800;letter-spacing:.3px;font-size:15px;flex:1}
+.title{font-weight:800;letter-spacing:.3px;font-size:17px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .title small{display:block;font-weight:500;color:var(--dim);font-size:11px;letter-spacing:0}
 .pill{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;white-space:nowrap}
 .pill b{color:var(--gold)}
@@ -47,6 +47,8 @@ canvas{display:block}
 .rp .x{position:absolute;right:6px;top:6px;width:22px;height:22px;border:0;border-radius:50%;background:#e4e7f5;color:#10142b;font-weight:800;padding:0}
 .rp .fr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}
 .rp .fr:first-of-type{margin-top:5px}
+.rp.mini{padding:5px 10px;cursor:pointer}.rp.mini .hd{font-size:12px;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc[data-tile=army],.rc[data-tile=state]{touch-action:none}
 .rp .dm{color:var(--dim);font-size:11px;margin-top:3px}
 .stp{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
 .stp button{width:36px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px;font-weight:800;padding:0}
@@ -102,7 +104,61 @@ input.name{width:100%;background:var(--panel2);border:1px solid var(--line);colo
 .row.off{opacity:.45}
 .chip{cursor:pointer}
 #warn.bad{color:#ff8a96;background:rgba(255,93,108,.12);border:1px solid rgba(255,93,108,.4);border-radius:10px;margin:2px 8px;padding:6px 8px}
-#ticker{margin:2px 8px 0;padding:5px 9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;flex:none}
+
+/* ---------- wide-screen layout (desktop) ---------- */
+#mapBox{display:contents}
+#roster,#avMap,#helpW{display:none}
+html.wide #app{max-width:1440px;display:grid;grid-template-columns:280px minmax(0,1fr);column-gap:14px;grid-template-rows:auto auto auto minmax(0,1fr) auto;overflow:hidden;align-content:start}
+html.wide.norost #app{grid-template-columns:minmax(0,1fr)}
+html.wide header{grid-column:1/-1;grid-row:1}
+html.wide #fr{grid-column:1/-1;grid-row:2}
+html.wide #sbar{grid-column:1/-1;grid-row:3}
+html.wide #ticker{grid-column:1/-1;grid-row:5;margin:8px 8px}
+html.wide #roster{display:block;grid-column:1;grid-row:4;overflow-y:auto;scrollbar-width:thin;padding:0 4px 8px 8px;position:relative;min-height:0}
+html.wide.norost #roster{display:none}
+html.wide #mapBox{display:block;position:relative;grid-column:2;grid-row:4;align-self:start}
+html.wide.norost #mapBox{grid-column:1}
+html.wide #mapWrap{margin:0}
+html.wide #zoom{display:none}
+html.wide #helpW{display:block}
+html.wide .pill{height:40px;display:flex;align-items:center;gap:5px;padding:0 16px;font-size:14px}
+html.wide #res{position:absolute;top:0;right:0;width:132px;z-index:6;display:grid;grid-template-columns:1fr;grid-auto-rows:auto;gap:6px;padding:8px 6px 10px;background:var(--panel);border-left:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0 14px 0 20px;box-shadow:-4px 6px 16px rgba(0,0,0,.35);margin:0}
+html.wide #res .rc{height:108px;min-height:0;font-size:11px;padding:6px 2px}
+html.wide #res .rc.court{display:none}
+html.wide #res .rhint{font-size:11px;line-height:1.35;color:var(--dim);text-align:center;padding:6px 4px 0}
+html.wide #hint{display:none}
+html.wide #rep{position:absolute;right:8px;bottom:64px;width:340px;max-height:46%;overflow:auto;z-index:8;padding:0;background:var(--panel);border-radius:14px}
+html.wide #warn{position:absolute;left:50%;transform:translateX(-50%);bottom:64px;max-width:460px;width:max-content;z-index:8;margin:0}
+html.wide #foot{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:210px;padding:0;background:none;z-index:6;margin:0;display:block}
+html.wide #foot #help{display:none}
+html.wide #foot #end{width:100%;height:46px;min-height:46px;border-radius:23px;border:2px solid #fff3c4;box-shadow:0 6px 0 #8f6d17,0 10px 22px rgba(0,0,0,.45);font-size:17px}
+html.wide #avMap{display:block;position:absolute;left:8px;bottom:8px;width:196px;height:178px;z-index:5}
+#avMap .plq{position:absolute;left:0;right:0;bottom:0;height:126px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.4);padding:10px 8px 0 90px;text-align:left;cursor:pointer}
+#avMap .plq .t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+#avMap .plq .t b{font-size:20px;color:var(--gold);letter-spacing:0;margin-left:4px}
+#avMap .plq .n{font-size:11.5px;color:var(--text);margin:2px 0 0;line-height:1.25}
+#avMap .plq .up{position:absolute;left:10px;right:10px;bottom:10px;height:38px;border-radius:19px;background:var(--gold);color:#10142b;border:0;display:flex;align-items:center;justify-content:center;gap:4px;box-shadow:0 4px 0 #8f6d17;padding:0}
+#avMap .plq .up b{font-size:15px;font-weight:800}#avMap .plq .up span{font-size:11px;font-weight:400}
+#avMap .plq .up:disabled{opacity:.45;box-shadow:none}
+#avMap .plq .lk{position:absolute;left:10px;right:10px;bottom:16px;text-align:center;font-size:12px;color:var(--dim)}
+#avMap .av{position:absolute;z-index:3;left:4px;width:82px;height:100px;top:0;cursor:pointer}
+#avMap .av svg{width:100%;height:100%}
+#avMap .undo{position:absolute;right:-6px;top:50px;z-index:4;font-size:11px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--text)}
+#rkhead{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--bg);padding:2px 0 8px;z-index:3}
+#rkhead>b{font-size:13px;letter-spacing:.04em;color:var(--dim);text-transform:uppercase}
+#sortBtn{width:36px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);display:grid;place-items:center;padding:0}
+#sortMenu{position:absolute;right:0;top:40px;z-index:6;background:#f3ecd9;color:#2a2118;border-radius:12px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);width:170px;font-size:13px}
+#sortMenu[hidden]{display:none}
+#sortMenu div{padding:7px 10px;border-radius:8px;display:flex;justify-content:space-between;cursor:pointer} #sortMenu div.on{background:#e8dcc0;font-weight:800}
+.rk{border-radius:14px;background:var(--panel);border:1px solid var(--line);margin-bottom:8px;overflow:hidden;cursor:pointer}
+.rk .hd{padding:7px 12px;font-weight:800;font-size:14px;color:#1d1a14;display:flex;justify-content:space-between}
+.rk .bd{padding:8px 12px;display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;color:var(--dim)} .rk .bd b{color:var(--text)}
+.rk .cmp{grid-column:1/-1;font-size:11.5px;margin-top:2px}
+.rk.glow{box-shadow:0 0 0 2px #f0d060,0 0 16px 3px rgba(240,208,96,.55);transition:box-shadow .3s}
+.bub{position:absolute;z-index:9;width:230px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+.bub h2{font-size:14px;margin:0 0 4px}
+.bub .gear{padding:4px 0}
+#ticker{margin:2px 8px 0;padding:5px 9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
 body.smode #ticker{display:none}
 #ticker b{color:var(--red);font-size:10px;letter-spacing:.8px;margin-right:6px}
 #fr{padding:4px 10px 0;flex:none}.frt{font-size:11px;color:var(--dim)}.frt b{color:var(--text)}
@@ -232,17 +288,22 @@ html.med .rc .v{font-weight:600}
   <header>
     <div class="title"><span id="tName">The Racket</span></div>
     <div class="pill"><b id="nstates">19</b> states</div>
+    <button id="helpW" class="btn alt" style="padding:0;width:40px;min-height:40px;font-size:18px;font-weight:800;flex:none" aria-label="How to play">?</button>
     <button id="menuBtn" class="btn alt" style="padding:0;width:40px;min-height:40px;font-size:20px;flex:none" aria-label="Menu">&#9776;</button>
   </header>
   <div id="sbar"></div>
   <div id="ticker"></div>
   <div id="fr"></div>
-  <div id="mapWrap"><canvas id="cv"></canvas></div>
-  <div id="res"></div>
-  <div id="rep"></div>
-  <div id="warn"></div>
-  <div id="hint"></div>
-  <div id="foot"><button id="help" class="btn alt" style="flex:0 0 52px">?</button><button id="end" class="btn">End turn</button></div>
+  <aside id="roster"><div id="rkhead"><b id="rkcount">Rivals</b><button id="sortBtn" aria-label="Sort rivals"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M4 12h7M4 17h4"/><path d="M18 5v14M15 16l3 3 3-3"/></svg></button><div id="sortMenu" hidden></div></div><div id="rklist"></div></aside>
+  <div id="mapBox">
+    <div id="mapWrap"><canvas id="cv"></canvas></div>
+    <div id="res"></div>
+    <div id="rep"></div>
+    <div id="warn"></div>
+    <div id="hint"></div>
+    <div id="avMap"></div>
+    <div id="foot"><button id="help" class="btn alt" style="flex:0 0 52px">?</button><button id="end" class="btn">End turn</button></div>
+  </div>
 </div>
 
 <div class="overlay" id="ov"><div class="sheet" id="sheet"></div></div>
@@ -894,6 +955,16 @@ const AVCSS = `<style>
   @keyframes avham{50%{transform:rotate(-10deg)}}
   .av-bolt{animation:avbolt .5s steps(2) infinite}
   @keyframes avbolt{50%{opacity:.35}}
+  .av-eyes{animation-duration:16s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;transform-box:fill-box;transform-origin:50% 50%}
+  .av-eyes.pout{animation-name:avEyesP}.av-eyes.gloat{animation-name:avEyesG}
+  @keyframes avEyesP{0%,2.6%{transform:translate(0,0) scaleY(1)}1.3%{transform:translate(0,0) scaleY(.08)}
+   23%{transform:translate(0,0) scaleY(1)}25%,30%{transform:translate(-5px,0) scaleY(1)}33%{transform:translate(0,0) scaleY(1)}
+   48%{transform:translate(0,0) scaleY(1)}50%,55%{transform:translate(5px,0) scaleY(1)}58%{transform:translate(0,0) scaleY(1)}
+   75%{transform:translate(0,0) scaleY(1)}78%,87%{transform:translate(-3px,3px) scaleY(.9)}91%,100%{transform:translate(0,0) scaleY(1)}}
+  @keyframes avEyesG{0%,2.6%{transform:translate(0,0) scaleY(1)}1.3%{transform:translate(0,0) scaleY(.08)}
+   23%{transform:translate(0,0) scaleY(1)}25%,30%{transform:translate(-5px,0) scaleY(1)}33%{transform:translate(0,0) scaleY(1)}
+   48%{transform:translate(0,0) scaleY(1)}50%,55%{transform:translate(5px,0) scaleY(1)}58%{transform:translate(0,0) scaleY(1)}
+   75%{transform:translate(0,0) scaleY(1)}78%,87%{transform:translate(0,0) scaleY(.5)}91%,100%{transform:translate(0,0) scaleY(1)}}
   .av-hover{animation:avhov 2.4s ease-in-out infinite}
   @keyframes avhov{50%{transform:translateY(-4px)}}
   </style>`;
@@ -910,9 +981,9 @@ function godSVG(M){
   <rect x="20" y="64" width="12" height="28" rx="6" fill="#ffe0a0"/><rect x="68" y="64" width="12" height="28" rx="6" fill="#ffe0a0"/>
   <path d="M26 44q-6 30 6 40q18 8 36 0q12-10 6-40z" fill="#fff6c8"/>
   <circle cx="50" cy="40" r="21" fill="#ffe0a0"/>
-  <path d="M33 38q8-4 14 0M53 38q8-4 14 0" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
-  <ellipse cx="41" cy="41" rx="4.2" ry="2.4" fill="#fff"/><ellipse cx="59" cy="41" rx="4.2" ry="2.4" fill="#fff"/>
-  <path d="M43 52q7 6 14 0" fill="none" stroke="#b9791f" stroke-width="2.4" stroke-linecap="round"/>
+  <g class="${M ? 'av-eyes gloat' : ''}" style="animation-delay:-${((Date.now() % 16000) / 1000).toFixed(2)}s"><path d="M33 38q8-4 14 0M53 38q8-4 14 0" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+  <ellipse cx="41" cy="41" rx="4.2" ry="2.4" fill="#fff"/><ellipse cx="59" cy="41" rx="4.2" ry="2.4" fill="#fff"/></g>
+  <path d="M43 52q7 6 14 0" fill="none" stroke="#b9791f" stroke-width="2.4" stroke-linecap="round">${M ? `<animate attributeName="d" dur="16s" begin="-${((Date.now() % 16000) / 1000).toFixed(2)}s" repeatCount="indefinite" keyTimes="0;.75;.78;.87;.91;1" values="M43 52q7 6 14 0;M43 52q7 6 14 0;M41 51q9 10 18 -3;M41 51q9 10 18 -3;M43 52q7 6 14 0;M43 52q7 6 14 0"/>` : ''}</path>
   <ellipse cx="50" cy="12" rx="19" ry="5.5" fill="none" stroke="#ffd23d" stroke-width="3.2" class="${cls('av-pulse')}"/>
   <path d="M30 24l5-10 7 8 8-12 8 12 7-8 5 10v6H30z" fill="#ffd23d" stroke="#e8a317" stroke-width="1.4"/>
   </g></svg>`;
@@ -924,14 +995,17 @@ function avatarSVG(art, look){
   const has = n => art >= n, cls = (c, on) => (M && on) ? c : '', alien = has(11);
   const c = art < 1 ? 50 : Math.min(74, 52 + art * 1.5);
   const mouth = `M41 56 Q50 ${c} 59 56`;
-  const mouthAnim = !M ? '' : art < 1 ? `<animate attributeName="d" dur="3.2s" repeatCount="indefinite" values="M41 56 Q50 56 59 56;M41 57 Q50 48 59 57;M41 57 Q50 48 59 57;M41 56 Q50 56 59 56" keyTimes="0;.45;.8;1"/>`
-    : `<animate attributeName="d" dur="2.6s" repeatCount="indefinite" values="${mouth};M41 56 Q50 ${c + 3} 59 56;${mouth}"/>`;
+  const PH = ((Date.now() % 16000) / 1000).toFixed(2), pout = art < 4;
+  const base = art < 1 ? 'M41 56 Q50 56 59 56' : mouth, wob = art < 1 ? 'M41 57 Q50 48 59 57' : `M41 56 Q50 ${c + 3} 59 56`;
+  const mood = pout ? 'M42 61 Q50 53 58 61' : `M39 54 Q52 ${c + 12} 61 50`;
+  const mouthAnim = !M ? '' : `<animate attributeName="d" dur="16s" begin="-${PH}s" repeatCount="indefinite" keyTimes="0;.15;.3;.45;.6;.75;.78;.87;.91;1" values="${base};${wob};${base};${wob};${base};${base};${mood};${mood};${base};${base}"/>`;
   const sad = art < 1, hopeful = art < 3, ink = '#5a3418';
   const brows = alien ? '' : sad ? `<path d="M34 38L46 33M66 38L54 33" stroke="${ink}" stroke-width="2.4" stroke-linecap="round"/>`
     : hopeful ? `<path d="M35 36L46 35M65 36L54 35" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>` : `<path d="M35 35Q41 32 46 35M65 35Q59 32 54 35" fill="none" stroke="${ink}" stroke-width="2.2" stroke-linecap="round"/>`;
   const eyes = alien ? `<ellipse cx="40" cy="43" rx="6.5" ry="9" transform="rotate(-18 40 43)" fill="#0b0b1a"/><ellipse cx="60" cy="43" rx="6.5" ry="9" transform="rotate(18 60 43)" fill="#0b0b1a"/><circle cx="38" cy="40" r="1.8" fill="#fff"/><circle cx="62" cy="40" r="1.8" fill="#fff"/>`
     : has(5) ? `<rect x="33" y="37" width="34" height="10" rx="5" fill="#111428"/><path d="M37 39l6 0" stroke="#7fd0ff" stroke-width="2"/>${M ? '<rect x="30" y="36" width="5" height="12" fill="#fff" opacity=".7" class="av-glint"/>' : ''}`
     : `<circle cx="42" cy="43" r="${sad ? 2.2 : 2.6}" fill="#1a1a2e"/><circle cx="58" cy="43" r="${sad ? 2.2 : 2.6}" fill="#1a1a2e"/>`;
+  const eyeG = e => `<g class="${M ? 'av-eyes ' + (pout ? 'pout' : 'gloat') : ''}" style="animation-delay:-${PH}s">${e}</g>`;
   const tear = sad && M ? '<path d="M41 47q-2 4 0 5q2-1 0-5z" fill="#7fd0ff" class="av-tear"/>' : '';
   const robe = !has(2), head = alien ? '#7be07b' : L.skin;
   const suit = has(7) ? '#e8b923' : '#2f7fd1', suit2 = has(7) ? '#b98a12' : '#1d4f8d';
@@ -954,7 +1028,7 @@ function avatarSVG(art, look){
   ${!alien && !has(1) ? `<path d="M29 34q-2-20 21-20t21 20q-8-10-21-10t-21 10z" fill="${L.hair}"/><path d="M33 22l-3-5M42 17l-1-6M52 16l1-6M62 19l3-6" stroke="${L.hair}" stroke-width="3" stroke-linecap="round"/>` : ''}
   ${!alien && has(1) ? `<g class="${cls('av-helm',1)}"><path d="M28 36q0-22 22-22t22 22z" fill="${has(8) ? '#e8b923' : '#8d97a8'}" stroke="${has(8) ? '#b98a12' : '#5c6475'}" stroke-width="1.5"/><rect x="48" y="14" width="4" height="22" fill="${has(8) ? '#b98a12' : '#5c6475'}"/>${has(8) ? '<path d="M30 28C16 24 14 8 24 0c-2 9 4 15 12 20zM70 28C84 24 86 8 76 0c2 9-4 15-12 20z" fill="#ffcf4a" stroke="#b98a12" stroke-width="1.3"/>' : '<path d="M29 26q-10-2-12-14q8 4 14 8zM71 26q10-2 12-14q-8 4-14 8z" fill="#f4efe0" stroke="#bdb59c" stroke-width="1.2"/>'}</g>` : ''}
   ${has(6)?'<path d="M26 40q0-22 24-22t24 22" fill="none" stroke="#ff5d6c" stroke-width="4"/><rect x="21" y="38" width="9" height="14" rx="4" fill="#ff5d6c"/><rect x="70" y="38" width="9" height="14" rx="4" fill="#ff5d6c"/>':''}
-  ${eyes}${brows}${tear}
+  ${eyeG(eyes + brows)}${tear}
   <path d="${mouth}" fill="none" stroke="${alien ? '#2b5b2b' : '#7a3b19'}" stroke-width="2.4" stroke-linecap="round">${mouthAnim}</path>
   </g>
   </svg>`;
@@ -983,8 +1057,24 @@ function eligible(c){ if (w.owner[c] === -2 || w.owner[c] === 0) return false; i
 
 /* ---------- layout & render ---------- */
 let cell = 18, OX = 0, OY = 0, VW = 0, VH = 0;
+let WIDE = false;
+const rosterOn = () => !story || (story.cur || 1) >= 2;
 function layout(){
-  const wrap = $('mapWrap'), avail = Math.min(480, window.innerWidth) - 18;
+  const wrap = $('mapWrap');
+  WIDE = window.innerWidth >= 1200 && window.innerHeight >= 640;
+  const H0 = document.documentElement; H0.classList.toggle('wide', WIDE); H0.classList.toggle('norost', WIDE && !rosterOn());
+  if (WIDE){
+    const mb = $('mapBox'), XX = MAP.ext, availW = mb.clientWidth, tk = $('ticker');
+    const availH = window.innerHeight - mb.getBoundingClientRect().top - (tk.offsetParent ? tk.offsetHeight + 18 : 8);
+    zoom = 1; cell = Math.max(24, Math.floor(Math.min((availW - 2 * 228) / cols, availH / (rows + (XX ? XX.B : 0)))));
+    const W = cell * cols, H = cell * rows; VW = availW; OX = Math.floor((VW - W) / 2); OY = 0; VH = H + (XX ? XX.B * cell : 0);
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = VW * dpr; cv.height = VH * dpr; cv.style.width = VW + 'px'; cv.style.height = VH + 'px'; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    wrap.style.width = VW + 'px'; wrap.style.maxHeight = VH + 'px'; wrap.style.margin = '0'; mb.style.height = VH + 'px';
+    return;
+  }
+  $('mapBox').style.height = '';
+  const avail = Math.min(480, window.innerWidth) - 18;
   cell = Math.floor(Math.min(avail / cols, window.innerHeight * 0.4 / rows)) * zoom;
   const W = cell * cols, H = cell * rows, X = MAP.ext;
   /* The playable box keeps its size; decorative land and sea fill the space around it and are cropped to the screen, centred on the box. */
@@ -1112,6 +1202,7 @@ function draw(){
     ctx.strokeText(n, x + cell / 2, y + cell / 2 + 1); ctx.fillText(n, x + cell / 2, y + cell / 2 + 1);
   }
   const fallen = !w.pols[0].alive; if (fallen) flash.clear();
+  drawHoverRival();
   if (!fallen) drawRep();
   if (selected != null){
     const x = (selected % cols) * cell, y = ((selected / cols) | 0) * cell;
@@ -1167,7 +1258,7 @@ function cutOff(){
 function render(){
   const P = w.P, landing = isLanding();
   $('nstates').textContent = E.alivePols(w).length;
-  $('tName').textContent = heroName;
+  $('tName').textContent = heroName + "'s Kingdom";
   const r = E.settleCalc(w, me), l = r.land, inc = r.income, up = r.upkeep, oi = E.officeIncome(w, me.state, l);
   const net = inc - up;
   const nx = GEAR.find(g => me.art < g[0]);
@@ -1177,7 +1268,7 @@ function render(){
     <div class="rc ${landing ? 'off' : ''}" data-tile="army" role="button" tabindex="0"><div class="h">${SVGI('army')}Soldiers</div><div class="v">${available()}</div><div class="s">defend · of ${me.soldiers}${committed() ? ' · ' + committed() + ' sent' : ''}</div>${stp('soldier', P.costSoldier, canBuyKey('soldier'), bought.soldier > 0, bought.soldier)}</div>
     <div class="rc ${landing ? 'off' : ''}" data-tile="state" role="button" tabindex="0"><div class="h">${SVGI('state')}Institutions</div><div class="v">${me.state}</div><div class="s">${INC('+' + oi + ' income')}</div>${stp('state', P.costState, canBuyKey('state'), bought.state > 0, bought.state)}</div>
     <div class="rc" data-tile="land" role="button" tabindex="0"><div class="h">${SVGI('land')}Tiles</div><div class="v">${l}</div><div class="s">${INC('+' + l + ' income')}</div></div>
-    <div class="rc court ${landing ? 'off' : ''}" data-tile="court" role="button" tabindex="0"><div class="av">${avatarSVG(me.art)}</div><div class="ct"><b>Court · Aura</b>${me.art < PROJ.length ? `<span>Next project: <b style="display:inline;font-size:12px;letter-spacing:0;text-transform:none;color:var(--text)">${PROJ[me.art][0]}</b></span>` : '<span>Your court is the wonder of the age.</span>'}<div class="s">Culture · ${PRC(P.costArt + ' coin each')}</div>${stp('art', P.costArt, canBuyKey('art'), bought.art > 0, bought.art)}</div></div>`;
+    ${WIDE ? '' : `<div class="rc court ${landing ? 'off' : ''}" data-tile="court" role="button" tabindex="0"><div class="av">${avatarSVG(me.art)}</div><div class="ct"><b>Court · Aura</b>${me.art < PROJ.length ? `<span>Next project: <b style="display:inline;font-size:12px;letter-spacing:0;text-transform:none;color:var(--text)">${PROJ[me.art][0]}</b></span>` : '<span>Your court is the wonder of the age.</span>'}<div class="s">Culture · ${PRC(P.costArt + ' coin each')}</div>${stp('art', P.costArt, canBuyKey('art'), bought.art > 0, bought.art)}</div></div>`}`;
   renderRep();
   // France bar + ticker
   const f = frStats(), goal = P.unifyShare;
@@ -1191,6 +1282,8 @@ function render(){
   { const cut = cutOff(); if (cut > 0 && !landing){ $('warn').className = 'bad'; $('warn').textContent = (w.turn >= P.splitGrace ? '' : `From turn ${P.splitGrace}: `) + `${cut} tile${cut > 1 ? 's are' : ' is'} cut off from your main territory and will break away as independent states.`; } }
   $('hint').textContent = landing ? 'Tap a coastal tile to inspect its owner, then assign warriors to land. No landing means mutiny.' : orders.size ? `${orders.size} tile${orders.size > 1 ? 's' : ''} under attack with ${committed()} soldiers. Unsent soldiers defend, core first.` : 'Tap a tile next to your land to send soldiers. Unsent soldiers (the shield on your land) defend your core first.';
   $('end').textContent = landing ? 'Land!' : w.turn >= w.P.turns ? 'End final turn' : 'End turn';
+  if (WIDE){ const rh = document.createElement('div'); rh.className = 'rhint'; rh.textContent = $('hint').textContent; $('res').appendChild(rh); }
+  renderWide(landing);
   draw();
 }
 
@@ -1204,6 +1297,7 @@ function buildRep(ev, turnNo, wasLanding, extra){
   mine.forEach((b, k) => { b.tag = String(k + 1); b.ok = b.win; b.mine = true; });
   onMe.forEach((b, k) => { b.tag = String.fromCharCode(65 + k % 26); b.ok = !b.win; b.mine = false; });
   rep = { turn: turnNo, landing: wasLanding, mine, onMe, all: mine.concat(onMe), ...extra };
+  const me0 = rep; setTimeout(() => { if (rep === me0 && !me0.keep && !me0.mini){ me0.mini = true; renderRep(); if (typeof layout === 'function' && !WIDE) layout(); } }, 5000);
 }
 function bLine(b){
   const lostA = b.win ? Math.min(b.a, b.d) : b.a, lostD = b.win ? b.d : Math.min(b.a, b.d);
@@ -1229,6 +1323,7 @@ function renderRep(){
   const extra = [];
   if (R.deserted) extra.push(UPK(R.deserted + ' deserted (unpaid)'));
   if (R.brokeMine) extra.push(UPK(R.brokeMine + ' tile' + (R.brokeMine > 1 ? 's' : '') + ' broke away'));
+  if (R.mini){ el.innerHTML = `<div class="rp mini" data-rmini><div class="hd">${R.landing ? 'Landing' : 'Last turn'} · ${head} ›</div></div>`; return; }
   el.innerHTML = `<div class="rp"><button class="x" aria-label="Dismiss report" data-rx>×</button><div class="hd">${R.landing ? 'Landing' : 'Last turn'} · ${head}</div>
   ${R.all.length ? `<div class="dm">Soldiers lost: yours ${UPK(ownDead)} · theirs ${INC(foeDead)}. Numbers on the map: ${nm ? '1–' + nm + ' your attacks' : ''}${nm && nd ? ', ' : ''}${nd ? 'letters your defence' : ''}.</div>` : ''}
   ${show.map(frow).join('')}${gs.length > 2 ? `<div class="fr" data-g="all"><span>${gs.length - 2} more fronts</span><span style="color:var(--dim)">all battles ›</span></div>` : ''}
@@ -1236,6 +1331,7 @@ function renderRep(){
   <div class="dm">Funds ${INC('+' + R.income)} ${UPK(mn(R.up))}${extra.length ? ' · ' + extra.join(' · ') : ''}</div></div>`;
 }
 $('rep').addEventListener('click', e => {
+  if (e.target.closest('[data-rmini]') && rep){ rep.mini = false; rep.keep = true; return renderRep(); }
   if (e.target.closest('[data-rx]')){ rep = null; return render(); }
   const f = e.target.closest('[data-g]'); if (!f || !rep) return;
   const gs = repGroups(), list = f.dataset.g === 'all' ? rep.all : (gs.find(g => String(g.k) === f.dataset.g) || {mine: [], onMe: []});
@@ -1270,7 +1366,7 @@ let thTurn = -1;
 function showThought(){} function hideThought(){} function placeThought(){}
 
 /* ---------- interactions ---------- */
-$('res').addEventListener('click', e => {
+function onResClick(e){
   const b = e.target.closest('button');
   if (b){
     if (b.disabled) return;
@@ -1279,14 +1375,91 @@ $('res').addEventListener('click', e => {
     if (b.dataset.sell){ const k = b.dataset.sell; if (bought[k] > 0){ if (k === 'soldier' && available() < 1){ let big = null; for (const [c, n] of orders) if (big === null || n >= orders.get(big)) big = c; if (big === null) return; if (orders.get(big) <= 1) orders.delete(big); else orders.set(big, orders.get(big) - 1); pruneOrders(); } me.coin += costs[k]; bought[k]--; spent[k] -= costs[k]; if (k === 'soldier') me.soldiers--; else me[k]--; } }
     render(); if (b.dataset.buy){ if (story && story.onBuy) story.onBuy(b.dataset.buy); fire('buy', b.dataset.buy); } return;
   }
-  const tl = e.target.closest('[data-tile]'); if (!tl) return; if (tl.dataset.tile === 'court') showCourt(); else openBreakdown(tl.dataset.tile);
-});
-$('ticker').onclick = openNews;
+  const tl = e.target.closest('[data-tile]'); if (!tl) return;
+  if (tl.dataset.tile === 'court') showCourt(); else if (WIDE){ pinBubble(tl.dataset.tile, tl); } else openBreakdown(tl.dataset.tile);
+}
+$('res').addEventListener('click', onResClick); $('avMap').addEventListener('click', onResClick);
+
+/* ---------- wide-screen: roster, plaque, bubbles ---------- */
+let sortMode = 'dist', rkOrder = null, rkTurn = -2, hoverRival = null, bubEl = null;
+const SORTS = [['dist', 'Distance'], ['name', 'Name A–Z'], ['army', 'Army size'], ['tiles', 'Tile count']];
+function drawHoverRival(){
+  if (hoverRival === null || !WIDE) return;
+  ctx.save(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6;
+  for (let i = 0; i < w.owner.length; i++) if (w.owner[i] === hoverRival){ const x = (i % cols) * cell, y = ((i / cols) | 0) * cell; ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4); }
+  ctx.restore();
+}
+function rivalDist(id){ // min Manhattan distance from any of my tiles
+  let best = 99; const mine = [], theirs = [];
+  for (let i = 0; i < w.owner.length; i++){ if (w.owner[i] === 0) mine.push(i); else if (w.owner[i] === id) theirs.push(i); }
+  for (const a of theirs){ const ar = (a / cols) | 0, ac = a % cols; for (const b of mine){ const d = Math.abs(ar - ((b / cols) | 0)) + Math.abs(ac - b % cols); if (d < best) best = d; } }
+  return best;
+}
+function rosterSort(){
+  const ids = E.alivePols(w).filter(p => p.id !== 0).map(p => p.id !== undefined ? p.id : w.pols.indexOf(p));
+  const key = { dist: id => rivalDist(id), name: id => w.pols[id].name.toLowerCase(), army: id => -w.pols[id].soldiers, tiles: id => -E.land(w, id) }[sortMode];
+  return ids.sort((a, b) => { const x = key(a), y = key(b); return x < y ? -1 : x > y ? 1 : a - b; });
+}
+function renderRoster(force){
+  if (!WIDE) return;
+  const list = $('rklist'); if (!list) return;
+  const alive = E.alivePols(w).filter(p => w.pols.indexOf(p) !== 0).length;
+  if (force || rkTurn !== w.turn || !rkOrder || rkOrder.length !== alive){ rkOrder = rosterSort(); rkTurn = w.turn; }
+  const mine = E.settleCalc(w, me).soldiers;
+  $('rkcount').textContent = 'Rivals · ' + rkOrder.length;
+  const landing = isLanding();
+  list.innerHTML = rkOrder.filter(id => w.pols[id] && w.pols[id].alive).map(id => {
+    const p = w.pols[id], r = E.settleCalc(w, p), c = colOf(id), cmp = p.soldiers > me.soldiers ? 'Stronger than your army' : p.soldiers < me.soldiers ? 'Weaker than your army' : 'Equal to your army';
+    return `<div class="rk" data-rk="${id}"><div class="hd" style="background:${c}"><span>${p.name}</span><span>${E.land(w, id)} ${E.land(w, id) === 1 ? 'tile' : 'tiles'}</span></div><div class="bd"><span>Soldiers <b>${landing ? '?' : p.soldiers}</b></span><span>Coin <b>${p.coin}</b></span><span>Income <b>+${r.income}</b></span><span>Institutions <b>${p.state}</b></span>${landing ? '' : `<span class="cmp">${cmp}</span>`}</div></div>`;
+  }).join('');
+}
+function glowRival(id){
+  if (!WIDE) return; renderRoster(); const el = document.querySelector(`.rk[data-rk="${id}"]`); if (!el) return;
+  const box = $('roster'); box.scrollTo({ top: el.offsetTop - 34, behavior: REDUCED ? 'auto' : 'smooth' });
+  el.classList.add('glow'); setTimeout(() => el.classList.remove('glow'), 1400);
+}
+function renderWide(landing){
+  if (!WIDE){ if (bubEl){ bubEl.remove(); bubEl = null; } return; }
+  renderRoster();
+  const P = w.P, nx = GEAR.find(g => me.art < g[0]), lockedArt = story && story.lock && story.lock.art;
+  const can = canBuyKey('art') && !landing;
+  const nxt = me.art < PROJ.length ? `Next: <b>${PROJ[me.art][0]}</b>` : 'Your court is the wonder of the age.';
+  const btn = lockedArt ? '<div class="lk">🔒 Locked</div>' : me.art < PROJ.length ? `<button class="up" data-buy="art" ${can ? '' : 'disabled'}><b>Upgrade</b><span>(${P.costArt} coin)</span></button>` : '';
+  const undo = bought.art > 0 && !landing && !lockedArt ? '<button class="undo" data-sell="art">↶ Undo</button>' : '';
+  $('avMap').innerHTML = `<div class="plq" data-tile="court"><div class="t">Aura<b>${me.art}</b></div><div class="n">${nxt}</div>${btn}${undo}</div><div class="av" data-tile="court">${avatarSVG(me.art)}</div>`;
+}
+function pinBubble(kind, anchor){
+  if (bubEl){ const same = bubEl.dataset.k === kind; bubEl.remove(); bubEl = null; if (same) return; }
+  const b = document.createElement('div'); b.className = 'bub'; b.dataset.k = kind; b.innerHTML = breakdownHTML(kind);
+  $('mapBox').appendChild(b);
+  const mb = $('mapBox').getBoundingClientRect(), a = anchor.getBoundingClientRect();
+  b.style.left = Math.max(4, a.left - mb.left - 238) + 'px'; b.style.top = Math.max(4, Math.min(a.top - mb.top, mb.height - b.offsetHeight - 4)) + 'px'; bubEl = b;
+}
+function hideBubble(){ if (bubEl){ bubEl.remove(); bubEl = null; } }
+$('res').addEventListener('mouseover', e => { if (!WIDE) return; const t = e.target.closest('[data-tile]'); if (t && t.dataset.tile !== 'court' && !e.target.closest('button')){ if (!bubEl || bubEl.dataset.k !== t.dataset.tile){ hideBubble(); pinBubble(t.dataset.tile, t); } } });
+$('res').addEventListener('mouseleave', hideBubble);
+{ // scroll (wheel) or vertical swipe on Soldiers / Institutions: up buys, down sells
+  let acc = 0, ty = null;
+  const step = (tile, dir) => { const t2 = $('res').querySelector(`.rc[data-tile=${tile.dataset.tile}]`) || tile; const b = t2.querySelector(dir < 0 ? '[data-buy]' : '[data-sell]'); if (b && !b.disabled) b.click(); };
+  const tileOf = e => e.target.closest('.rc[data-tile=army],.rc[data-tile=state]');
+  $('res').addEventListener('wheel', e => { const t = tileOf(e); if (!t) return; e.preventDefault(); acc += e.deltaY; while (Math.abs(acc) >= 40){ step(t, acc < 0 ? -1 : 1); acc -= Math.sign(acc) * 40; } }, { passive: false });
+  $('res').addEventListener('touchstart', e => { ty = tileOf(e) ? e.touches[0].clientY : null; acc = 0; }, { passive: true });
+  $('res').addEventListener('touchmove', e => { if (ty === null) return; const t = tileOf(e); if (!t) return; const y = e.touches[0].clientY; acc += y - ty; ty = y; while (Math.abs(acc) >= 22){ step(t, acc < 0 ? -1 : 1); acc -= Math.sign(acc) * 22; } }, { passive: true });
+  $('res').addEventListener('touchend', () => { ty = null; });
+}
+document.addEventListener('click', e => { if (bubEl && !e.target.closest('#res') && !e.target.closest('.bub')) hideBubble(); });
+$('roster').addEventListener('mouseover', e => { const k = e.target.closest('.rk'); const id = k ? +k.dataset.rk : null; if (id !== hoverRival){ hoverRival = id; draw(); } });
+$('roster').addEventListener('mouseleave', () => { if (hoverRival !== null){ hoverRival = null; draw(); } });
+$('roster').addEventListener('click', e => { const k = e.target.closest('.rk'); if (!k) return; const p = w.pols[+k.dataset.rk]; if (p) flash.set && 0; });
+$('sortBtn').onclick = e => { e.stopPropagation(); const m = $('sortMenu'); if (!m.hidden){ m.hidden = true; return; } m.innerHTML = SORTS.map(([k, n]) => `<div data-s="${k}" class="${k === sortMode ? 'on' : ''}">${n}<span>${k === sortMode ? '✓' : ''}</span></div>`).join(''); m.hidden = false; };
+$('sortMenu').addEventListener('click', e => { const d = e.target.closest('[data-s]'); if (!d) return; sortMode = d.dataset.s; $('sortMenu').hidden = true; renderRoster(true); });
+document.addEventListener('click', e => { if (!e.target.closest('#sortBtn') && !e.target.closest('#sortMenu')) $('sortMenu').hidden = true; });
+$('helpW').onclick = () => $('help').onclick();
 cv.addEventListener('click', e => {
   const r = cv.getBoundingClientRect(); const c = Math.floor((e.clientX - r.left - OX) / cell), rr = Math.floor((e.clientY - r.top - OY) / cell);
   if (c < 0 || rr < 0 || c >= cols || rr >= rows){ const l = landAt(rr, c); if (l !== null && rr >= 0) toast(l ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; } const i = rr * cols + c;
   if (w.owner[i] === -2){ toast(MAP.landish[i] || landAt(rr, c) ? 'That land is outside the game. Tap a tile on the French coast.' : 'That is open sea. Tap a land tile on the coast.'); return; }
-  selected = i; draw(); openCell(i); fire('cell', i);
+  selected = i; draw(); if (WIDE && w.owner[i] > 0) glowRival(w.owner[i]); openCell(i); fire('cell', i);
 });
 $('help').onclick = showIntro;
 let menuStash = null, mute = 0;
@@ -1328,7 +1501,8 @@ function canBuyKey(k){
     if (k === 'soldier' && story.wageCap && E.upkeepOf(w, me.soldiers + 1) > E.settleCalc(w, me).income) return false; }
   return true;
 }
-function openBreakdown(kind){
+function openBreakdown(kind){ openSheet(breakdownHTML(kind) + `<button class="btn" style="width:100%;margin-top:8px" onclick="__close()">OK</button>`); }
+function breakdownHTML(kind){
   const P = w.P, r = E.settleCalc(w, me), l = r.land, oi = E.officeIncome(w, me.state, l), full = Math.min(me.state, l) * P.officeYield, extra = oi - full;
   const line = (a, b, c) => `<div class="gear"><b>${a}</b><span style="color:var(--dim);font-size:11px">${b || ''}</span><em style="font-size:14px">${c}</em></div>`;
   let h = '';
@@ -1351,7 +1525,7 @@ function openBreakdown(kind){
     h = `<h2>Territory</h2>${line('Tiles', '', l)}${line('Income per tile', '', INC('+1'))}${line('Share of France', '', pc(f.myPct))}
     <p>Unify <b>${pc(P.unifyShare)}</b> of France to win. If a rival gets there first, you lose. If nobody does by turn ${P.turns}, the clear leader wins.</p>`;
   }
-  openSheet(h + `<button class="btn" style="width:100%;margin-top:8px" onclick="__close()">OK</button>`);
+  return h;
 }
 function openRival(id){
   const p = w.pols[id]; if (!p.alive) return;
@@ -1361,10 +1535,6 @@ function openRival(id){
   openSheet(`<h2>${p.name}</h2><p>A ${posture(p)} state.</p>
   ${line('Tiles', E.land(w, id))}${line('Soldiers', p.soldiers)}${line('Institutions', p.state)}${line('Income per turn', INC('+' + r.income))}${line('Army expenses', UPK(mn(r.upkeep)))}${line('Treasury', p.coin)}
   <p>Whoever takes its last tile seizes its treasury: <b>${p.coin}</b> coins.</p><button class="btn" style="width:100%" onclick="__close()">OK</button>`);
-}
-function openNews(){
-  const items = news.slice().reverse().slice(0, 30);
-  openSheet(`<h2>Newscast</h2>${items.length ? items.map(n => `<div class="news"><b>Turn ${n.turn}</b> · ${n.text}</div>`).join('') : '<p>Nothing to report yet.</p>'}<button class="btn" style="width:100%;margin-top:8px" onclick="__close()">OK</button>`);
 }
 
 /* ---------- tile sheet ---------- */
@@ -1433,7 +1603,6 @@ function showMenu(){
   <p>The game is paused while this is open.</p>
   <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
   <button class="btn" id="mr">Resume</button>
-  <button class="btn alt" id="mn">Newscast</button>
   <button class="btn alt" id="mh">How to play</button>
   <button class="btn alt" id="mt">Look: ${MED ? 'Medieval tapestry (tap for classic)' : 'Classic (tap for medieval)'}</button>
   <button class="btn alt" id="mm">Switch mode (story / free play)</button>
@@ -1446,7 +1615,6 @@ function showMenu(){
     $('ry').onclick = () => { const c = story.cur || 1; closeSheet(); startStory(c, story.lives.slice(0, c - 1)); };
   };
   $('mr').onclick = closeSheet;
-  $('mn').onclick = openNews;
   $('mh').onclick = showIntro;
   $('mt').onclick = () => { MED = !MED; try { localStorage.setItem('racket-theme2', MED ? 'med' : 'classic'); } catch (e) {} applyTheme(); closeSheet(); render(); };
   $('mm').onclick = () => showModeSelect(true);
