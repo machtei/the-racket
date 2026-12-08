@@ -48,7 +48,7 @@ canvas{display:block}
 .rp .fr{display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid var(--line);cursor:pointer}
 .rp .fr:first-of-type{margin-top:5px}
 .rp.mini{padding:5px 10px;cursor:pointer}.rp.mini .hd{font-size:12px;padding-right:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rc[data-tile=army],.rc[data-tile=state]{touch-action:none}
+.rc[data-tile=army],.rc[data-tile=state],.big{touch-action:none}
 .rp .dm{color:var(--dim);font-size:11px;margin-top:3px}
 .stp{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px}
 .stp button{width:36px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:18px;font-weight:800;padding:0}
@@ -85,7 +85,7 @@ table.odds th{color:var(--dim);font-weight:600}
 .bar i{display:block;height:100%;background:var(--green)}
 .big{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0}
 .big button{width:52px;height:52px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:26px;font-weight:800}
-.big .n{font-size:34px;font-weight:800;min-width:60px;text-align:center}
+.big .n{font-size:34px;font-weight:800;width:86px;text-align:center;background:transparent;color:var(--text);border:0;border-bottom:2px dashed var(--line);border-radius:0;padding:0;font-family:inherit;outline:0}.big .n:focus{border-bottom-color:var(--gold)}
 .kv{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin:6px 0}
 .kv b{color:var(--text)}
 .news{font-size:12px;color:var(--dim);margin:3px 0}
@@ -1297,7 +1297,7 @@ function buildRep(ev, turnNo, wasLanding, extra){
   mine.forEach((b, k) => { b.tag = String(k + 1); b.ok = b.win; b.mine = true; });
   onMe.forEach((b, k) => { b.tag = String.fromCharCode(65 + k % 26); b.ok = !b.win; b.mine = false; });
   rep = { turn: turnNo, landing: wasLanding, mine, onMe, all: mine.concat(onMe), ...extra };
-  const me0 = rep; setTimeout(() => { if (rep === me0 && !me0.keep && !me0.mini){ me0.mini = true; renderRep(); if (typeof layout === 'function' && !WIDE) layout(); } }, 5000);
+  const me0 = rep; setTimeout(() => { if (rep === me0 && !me0.keep && !me0.mini){ me0.mini = true; renderRep(); if (!WIDE){ layout(); draw(); } } }, 5000);
 }
 function bLine(b){
   const lostA = b.win ? Math.min(b.a, b.d) : b.a, lostD = b.win ? b.d : Math.min(b.a, b.d);
@@ -1366,7 +1366,20 @@ let thTurn = -1;
 function showThought(){} function hideThought(){} function placeThought(){}
 
 /* ---------- interactions ---------- */
+function editCount(kind){
+  const key = kind === 'army' ? 'soldier' : 'state', cur = () => kind === 'army' ? me.soldiers : me.state, cost = kind === 'army' ? w.P.costSoldier : w.P.costState;
+  openSheet(`<h2>${kind === 'army' ? 'Soldiers' : 'Institutions'}</h2><p>Type the total you want. Each extra one costs <b>${cost}</b> coin; you can only undo what you bought this turn.</p>
+  <div class="big"><input class="n" id="ni" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="${cur()}"></div><div id="nmsg" style="text-align:center;font-size:13px;color:var(--dim);min-height:18px"></div>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="nc" style="flex:1">Cancel</button><button class="btn" id="ns" style="flex:2">Set</button></div>`);
+  const inp = $('ni'); setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  const apply = () => { const t = parseInt(inp.value.replace(/\D/g, ''), 10); if (isNaN(t)) return;
+    for (let g = 0; g < 400 && cur() !== t; g++){ const b = $('res').querySelector(`.rc[data-tile=${kind}] ${cur() < t ? '[data-buy]' : '[data-sell]'}`); if (!b || b.disabled) break; b.click(); }
+    if (cur() === t){ closeSheet(); render(); } else { $('nmsg').textContent = `Reached ${cur()}: ${cur() < t ? 'not enough coin' : 'only what you bought this turn can be undone'}.`; inp.value = cur(); inp.select(); } };
+  $('ns').onclick = apply; $('nc').onclick = closeSheet; inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); apply(); } });
+}
 function onResClick(e){
+  const nv = e.target.closest('.v'), nt = nv && nv.closest('.rc[data-tile=army],.rc[data-tile=state]');
+  if (nt && !landing0() && nt.querySelector('[data-buy]')){ return editCount(nt.dataset.tile); }
   const b = e.target.closest('button');
   if (b){
     if (b.disabled) return;
@@ -1382,6 +1395,7 @@ $('res').addEventListener('click', onResClick); $('avMap').addEventListener('cli
 
 /* ---------- wide-screen: roster, plaque, bubbles ---------- */
 let sortMode = 'dist', rkOrder = null, rkTurn = -2, hoverRival = null, bubEl = null;
+const landing0 = () => isLanding();
 const SORTS = [['dist', 'Distance'], ['name', 'Name A–Z'], ['army', 'Army size'], ['tiles', 'Tile count']];
 function drawHoverRival(){
   if (hoverRival === null || !WIDE) return;
@@ -1438,14 +1452,25 @@ function pinBubble(kind, anchor){
 function hideBubble(){ if (bubEl){ bubEl.remove(); bubEl = null; } }
 $('res').addEventListener('mouseover', e => { if (!WIDE) return; const t = e.target.closest('[data-tile]'); if (t && t.dataset.tile !== 'court' && !e.target.closest('button')){ if (!bubEl || bubEl.dataset.k !== t.dataset.tile){ hideBubble(); pinBubble(t.dataset.tile, t); } } });
 $('res').addEventListener('mouseleave', hideBubble);
+function bindScroll(el, onStep){ // wheel or vertical swipe: up = +1, down = -1
+  let acc = 0;
+  el.addEventListener('wheel', e => { e.preventDefault(); acc += e.deltaY; while (Math.abs(acc) >= 40){ onStep(acc < 0 ? 1 : -1); acc -= Math.sign(acc) * 40; } }, { passive: false });
+  el.addEventListener('touchstart', e => { let y0 = e.touches[0].clientY, a = 0;
+    const mv = ev => { const y = ev.touches[0].clientY; a += y - y0; y0 = y; while (Math.abs(a) >= 18){ onStep(a < 0 ? 1 : -1); a -= Math.sign(a) * 18; } };
+    const end = () => { el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); };
+    el.addEventListener('touchmove', mv, { passive: true }); el.addEventListener('touchend', end); }, { passive: true });
+}
 { // scroll (wheel) or vertical swipe on Soldiers / Institutions: up buys, down sells
   let acc = 0, ty = null;
   const step = (tile, dir) => { const t2 = $('res').querySelector(`.rc[data-tile=${tile.dataset.tile}]`) || tile; const b = t2.querySelector(dir < 0 ? '[data-buy]' : '[data-sell]'); if (b && !b.disabled) b.click(); };
   const tileOf = e => e.target.closest('.rc[data-tile=army],.rc[data-tile=state]');
   $('res').addEventListener('wheel', e => { const t = tileOf(e); if (!t) return; e.preventDefault(); acc += e.deltaY; while (Math.abs(acc) >= 40){ step(t, acc < 0 ? -1 : 1); acc -= Math.sign(acc) * 40; } }, { passive: false });
-  $('res').addEventListener('touchstart', e => { ty = tileOf(e) ? e.touches[0].clientY : null; acc = 0; }, { passive: true });
-  $('res').addEventListener('touchmove', e => { if (ty === null) return; const t = tileOf(e); if (!t) return; const y = e.touches[0].clientY; acc += y - ty; ty = y; while (Math.abs(acc) >= 22){ step(t, acc < 0 ? -1 : 1); acc -= Math.sign(acc) * 22; } }, { passive: true });
-  $('res').addEventListener('touchend', () => { ty = null; });
+  $('res').addEventListener('touchstart', e => {
+    const t = tileOf(e); if (!t) return; const kind = t.dataset.tile, el = e.target; let y0 = e.touches[0].clientY, a = 0;
+    const mv = ev => { const y = ev.touches[0].clientY; a += y - y0; y0 = y; while (Math.abs(a) >= 22){ step({ dataset: { tile: kind } }, a < 0 ? -1 : 1); a -= Math.sign(a) * 22; } };
+    const end = () => { el.removeEventListener('touchmove', mv); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', end); };
+    el.addEventListener('touchmove', mv, { passive: true }); el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+  }, { passive: true });
 }
 document.addEventListener('click', e => { if (bubEl && !e.target.closest('#res') && !e.target.closest('.bub')) hideBubble(); });
 $('roster').addEventListener('mouseover', e => { const k = e.target.closest('.rk'); const id = k ? +k.dataset.rk : null; if (id !== hoverRival){ hoverRival = id; draw(); } });
@@ -1553,17 +1578,20 @@ function openCell(i){
   const d = [0, Math.round(S * .35), Math.round(S * .7), S];
   const row = n => `<tr><td><b>${n}</b></td>${ow >= 0 ? d.map(x => `<td>${odds(n, x)}%</td>`).join('') : '<td colspan="4">Undefended: sure thing</td>'}</tr>`;
   h += `<p>${landing ? 'Pick a coast, then assign warriors to it. You can split your warband across several coasts.' : ow === -1 ? 'Nobody holds this land. Any soldier can take it.' : 'They defend their <b>core first</b>, so they rarely hold every tile equally.'}</p>`;
-  h += `<div class="big"><button id="m">−</button><div class="n" id="nn">${cur}</div><button id="p">+</button></div>
+  h += `<div class="big"><button id="m">−</button><input class="n" id="nn" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Soldiers sent" value="${cur}"><button id="p">+</button></div>
   <div style="text-align:center;font-size:12px;color:var(--dim)">soldiers sent · ${avail} available</div>
   ${landing ? '' : `<div id="stay" style="text-align:center;font-size:13px;margin-top:4px"></div>`}
   ${ow >= 0 ? `<div id="odds" style="text-align:center;font-size:13px;margin:8px 0"></div>` : ''}
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn alt" id="rm" style="flex:1">Cancel</button><button class="btn" id="go" style="flex:2">${landing ? 'Land here' : 'Attack'}</button></div>`;
   openSheet(h);
   let n = cur;
-  const up = () => { $('nn').textContent = n; $('go').disabled = n < 1; if ($('odds')){ const S = w.pols[ow].soldiers; $('odds').innerHTML = n < 1 ? '<span style="color:var(--dim)">Assign soldiers to see your chances.</span>' : S === 0 ? 'No soldiers here: <b>sure thing</b>.' : `Chance of success: <b>${odds(n, Math.min(S, n + 1))}%</b> if they place ${Math.min(S, n + 1)} soldiers to defend this square, <b>${odds(n, Math.max(1, Math.round(Math.min(S, n + 1) / 2)))}%</b> if they place only ${Math.max(1, Math.round(Math.min(S, n + 1) / 2))}.<div style="font-size:11px;color:var(--dim)">They have ${S} soldiers in all.</div>`; } if ($('stay')){ const home = avail - n, others = committed() - cur; $('stay').innerHTML = `<b>${home}</b> soldier${home === 1 ? '' : 's'} stay home to defend` + (home === 0 ? ' <span class="upk">· undefended!</span>' : ''); } };
+  const up = () => { if (document.activeElement !== $('nn') || +$('nn').value !== n) $('nn').value = n; $('go').disabled = n < 1; if ($('odds')){ const S = w.pols[ow].soldiers; $('odds').innerHTML = n < 1 ? '<span style="color:var(--dim)">Assign soldiers to see your chances.</span>' : S === 0 ? 'No soldiers here: <b>sure thing</b>.' : `Chance of success: <b>${odds(n, Math.min(S, n + 1))}%</b> if they place ${Math.min(S, n + 1)} soldiers to defend this square, <b>${odds(n, Math.max(1, Math.round(Math.min(S, n + 1) / 2)))}%</b> if they place only ${Math.max(1, Math.round(Math.min(S, n + 1) / 2))}.<div style="font-size:11px;color:var(--dim)">They have ${S} soldiers in all.</div>`; } if ($('stay')){ const home = avail - n, others = committed() - cur; $('stay').innerHTML = `<b>${home}</b> soldier${home === 1 ? '' : 's'} stay home to defend` + (home === 0 ? ' <span class="upk">· undefended!</span>' : ''); } };
   up();
+  $('nn').addEventListener('input', () => { const v = parseInt($('nn').value.replace(/\D/g, ''), 10); n = isNaN(v) ? 0 : Math.max(0, Math.min(avail, v)); if (!isNaN(v) && v > avail) $('nn').value = n; up(); fire('step', n); });
+  $('nn').addEventListener('focus', () => $('nn').select()); $('nn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); $('nn').blur(); } });
   $('m').onclick = () => { n = Math.max(0, n - 1); up(); fire('step', n); };
   $('p').onclick = () => { n = Math.min(avail, n + 1); up(); fire('step', n); };
+  bindScroll($('nn').parentElement, d => { n = Math.max(0, Math.min(avail, n + d)); up(); fire('step', n); });
   $('rm').onclick = () => { orders.delete(i); pruneOrders(); closeSheet(); render(); };
   $('go').onclick = () => { if (n < 1){ return; } orders.set(i, n); pruneOrders(); closeSheet(); render(); fire('order'); if (isLanding()) $('end').onclick(); };
 }
